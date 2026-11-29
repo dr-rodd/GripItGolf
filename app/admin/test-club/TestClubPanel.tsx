@@ -218,6 +218,11 @@ export default function TestClubPanel({ club, keep, weeks }: { club: { id: strin
           Each week is played through the club’s own screens by the characters: its competitions made and booked, played, signed, co-signed and certified once their day has come, with the banter posted. Loading a week again changes nothing, and loads what has since come due.
         </p>
         {weeks.length === 0 && <p className="t-cap text-ink/65 mt-3">No week file yet. Ask Claude Code to play a week.</p>}
+        {pending && stage && (
+          <p role="status" className="t-cap text-ink mt-3">
+            Waiting for the reseed to finish ({stage.replace(/…/, '').trim()}). Load week opens once it’s done. Keep this page open and the phone awake. If the page is closed, reload it and press Reseed without wiping to carry on.
+          </p>
+        )}
         <ul className="mt-3 space-y-3">
           {weeks.map(w => (
             <li key={w.week} className="rounded-tile border border-line p-3">
