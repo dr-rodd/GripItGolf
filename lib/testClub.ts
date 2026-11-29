@@ -9,8 +9,9 @@
 // This file decides; `app/admin/test-club/wipe.ts` does, on an injected
 // store, and `/admin/test-club` is the page. Pure.
 
-import type { CardForm } from './testClubCards'
+import { CARD_FORMS, type CardForm } from './testClubCards'
 import { REACTIONS, type Reaction } from './feed'
+import { noteIssue, readClubNote, type ClubEventType } from './clubEvents'
 
 /** Pints, the one test club so far — named so the page can say what it is about. */
 export const PINTS_SLUG = 'pints-golf-club'
@@ -141,6 +142,18 @@ export interface Character {
   commentRate: CommentRate
   officer?: boolean
   clubhouse?: boolean
+  /**
+   * The forms their cards are drawn from, one picked by the seed each round
+   * (Jed's is only ever wild) — so a 3.3 grinder plays like one and a player
+   * losing his game keeps losing it. Left out, the club's usual spread.
+   */
+  forms?: CardForm[]
+  /**
+   * A real friend of Ross's, played by the seed like a character (D364, Ross,
+   * 29 Nov 2026): a seeded account with the shared password, handed to them
+   * to sign in with. Their lines roast their golf; nothing sexual about them.
+   */
+  friend?: boolean
 }
 
 /** The test club's memberships (D311): name, code, days played (0 Monday … 6 Sunday), junior. */
@@ -172,6 +185,7 @@ export function characterIssue(c: Partial<Character>, deny: readonly string[]): 
   if (!MEMBERSHIPS.some(m => m.name === c.membership)) return `${who}: no membership called ${c.membership}.`
   if (!c.birthDate || !/^\d{4}-\d{2}-\d{2}$/.test(c.birthDate)) return `${who}: a date of birth is YYYY-MM-DD.`
   if (!COMMENT_RATES.includes(c.commentRate as CommentRate)) return `${who}: the comment rate is low, mid, high or every card.`
+  if (c.forms !== undefined && (!Array.isArray(c.forms) || !c.forms.length || c.forms.some(f => !CARD_FORMS.includes(f)))) return `${who}: forms are a list of ${CARD_FORMS.join(', ')}.`
   const real = deniedName(c.name, deny)
   if (real) return `${who}: the name ${real} is a real person’s (deny-list.txt).`
   return null
@@ -304,8 +318,9 @@ const weekday = (d: string) => (new Date(`${d}T12:00:00Z`).getUTCDay() + 6) % 7
 /** Whether a character may play on a day by their membership (0 Monday … 6 Sunday). */
 const playsOn = (c: Character, day: string) => (MEMBERSHIPS.find(m => m.name === c.membership)?.days ?? []).includes(weekday(day))
 
-/** A form for a character on a day — Jed's is always wild (D312). */
+/** A form for a character on a day — from their own forms where they have them (Jed's is always wild, D312). */
 export function formFor(c: Character, seed: string): CardForm {
+  if (c.forms?.length) return c.forms[seedHash(`${seed}:${c.key}`) % c.forms.length]
   if (c.key === 'jed') return 'wild'
   const roll = seedHash(`${seed}:${c.key}`) % 20
   return roll < 2 ? 'hot' : roll < 6 ? 'good' : roll < 14 ? 'steady' : roll < 18 ? 'poor' : 'awful'
@@ -434,7 +449,8 @@ export function matchPlayPlan(today: string): MatchPlayPlan {
     deadlines: [dayOffset(today, -9), dayOffset(today, -2), dayOffset(today, 12), dayOffset(today, 26)],
     playedOn: { 1: dayOffset(today, -12), 2: dayOffset(today, -4) },
     stages: {
-      1: ['finalised', 'finalised', 'finalised'],
+      // Every first-round match, however many the field makes (fourteen entrants: two byes, six matches).
+      1: Array<MatchStage>(8).fill('finalised'),
       2: ['finalised', 'finalised', 'live', 'waiting'],
     },
     liveHoles: 9,
@@ -466,6 +482,32 @@ export interface WeekFile {
   own?: WeekOwn[]
   /** Talk under a club match play's result, in comp.stream (D332) — found by its winner. */
   results?: WeekResult[]
+  /** The club's own events on its calendar (D364), put there by the office character as the Clubhouse does. */
+  events?: WeekEvent[]
+}
+
+/**
+ * One of the club's own events (lib/clubEvents.ts): a dinner, the AGM, the
+ * greens closed. Its day may run past the week — a dinner is announced weeks
+ * ahead — up to `EVENT_AHEAD_DAYS` after its Monday.
+ */
+export interface WeekEvent {
+  key: string; title: string; type: ClubEventType; day: string; endsOn?: string
+  start?: string; end?: string; place?: string; notes?: string
+  office?: boolean; blocksSheet?: boolean
+}
+export const EVENT_AHEAD_DAYS = 90
+
+/** The Ref a week's event is kept under, so loading it again finds it. */
+export const eventRef = (key: string) => `test:${key}`
+
+/** A week's event as the Clubhouse's event panel hands it to the club route. */
+export function eventDraft(e: WeekEvent) {
+  return {
+    ref: eventRef(e.key), title: e.title, type: e.type, startsOn: e.day, endsOn: e.endsOn ?? null,
+    startTime: e.start ?? null, endTime: e.end ?? null, place: e.place ?? null, notes: e.notes ?? null,
+    visibility: e.office ? 'office' : 'members', blocksSheet: !!e.blocksSheet,
+  }
 }
 
 export interface WeekTalk { by: string; text: string }
@@ -636,11 +678,30 @@ export function readWeek(raw: unknown, cast: readonly Character[]): { ok: true; 
     if (!comments.length) return { ok: false, error: `${key}: something said under the result.` }
     results.push({ key, ...(winner ? { winner } : {}), comments })
   }
+  const events: WeekEvent[] = []
+  const lastDay = dayOffset(monday, EVENT_AHEAD_DAYS)
+  for (const e of Array.isArray(r.events) ? r.events as Record<string, unknown>[] : []) {
+    const key = String(e.key ?? '')
+    if (!KEY.test(key) || keys.has(key)) return { ok: false, error: `An event’s key, ${key || 'none'}, is missing or used twice.` }
+    keys.add(key)
+    const ev: WeekEvent = {
+      key, title: String(e.title ?? '').trim(), type: String(e.type ?? '') as ClubEventType, day: String(e.day ?? ''),
+      ...(e.endsOn ? { endsOn: String(e.endsOn) } : {}), ...(e.start ? { start: String(e.start) } : {}), ...(e.end ? { end: String(e.end) } : {}),
+      ...(e.place ? { place: String(e.place) } : {}), ...(e.notes ? { notes: String(e.notes) } : {}),
+      ...(e.office === true ? { office: true } : {}), ...(e.blocksSheet === true ? { blocksSheet: true } : {}),
+    }
+    if (!WEEK_DAY.test(ev.day) || ev.day < monday || ev.day > lastDay) return { ok: false, error: `${key}: its day is from ${monday} to ${lastDay}.` }
+    // The club's own rule for an event — the one the Clubhouse's panel is held to.
+    const why = noteIssue(readClubNote(eventDraft(ev)))
+    if (why) return { ok: false, error: `${key}: ${why}` }
+    events.push(ev)
+  }
   return {
     ok: true,
     week: {
       week: monday, title: String(r.title ?? '').trim() || `Week of ${monday}`, competitions: out, casual: cas,
       ...(friends.length ? { friends } : {}), ...(groups.length ? { groups } : {}), ...(posts.length ? { posts } : {}), ...(own.length ? { own } : {}), ...(results.length ? { results } : {}),
+      ...(events.length ? { events } : {}),
     },
   }
 }
@@ -666,6 +727,7 @@ export function weekSteps(w: WeekFile): WeekStep[] {
     ...(w.posts ?? []).map(p => ({ id: `post:${p.key}`, label: `${p.title ?? 'A notice'} in club.stream`, hash: hash(p), from: p.day })),
     ...(w.own ?? []).map(o => ({ id: `own:${o.key}`, label: `A status by ${o.by}`, hash: hash(o), from: o.day })),
     ...(w.results ?? []).map(x => ({ id: `result:${x.key}`, label: x.winner ? `Talk under ${x.winner}’s result` : 'Talk under the latest match play result', hash: hash(x), from: null })),
+    ...(w.events ?? []).map(e => ({ id: `event:${e.key}`, label: `${e.title} on the calendar`, hash: hash(e), from: null })),
   ]
 }
 

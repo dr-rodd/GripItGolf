@@ -22,7 +22,7 @@ import { LIST_FILTERS } from '../lib/clubhouse'
 import { seasonPlan, groupsOf, banterIssue, dotPlan, type Banter } from '../lib/testClub'
 import { makeCard, holePoints, targetOver, seeded, extraHoleGross } from '../lib/testClubCards'
 import { scoreMatch, type CourseHole, type MatchPlayerSpec } from '../lib/testClubMatch'
-import { matchPlayPlan, stageOf, readWeek, weekSteps, weekStatus, weekDays } from '../lib/testClub'
+import { matchPlayPlan, stageOf, readWeek, weekSteps, weekStatus, weekDays, eventDraft } from '../lib/testClub'
 import { WEEKS } from '../data/test-club/weeks'
 import type { WipeRow } from '../lib/testClub'
 
@@ -276,7 +276,13 @@ function castTests() {
   const r = readCharacters(JSON.parse(read('data/test-club/characters.json')), deny)
   ok(r.ok, `characters.json reads and passes the deny-list${r.ok ? '' : `: ${r.error}`}`)
   const cast: Character[] = r.ok ? r.cast : []
-  eq(cast.length, 11, 'eleven characters (Ross’s amendment)')
+  eq(cast.length, 14, 'fourteen: eleven characters, Peggy for Elizabeth, Saul, and Ross’s two friends (D364)')
+  eq(cast.filter(c => c.friend).map(c => c.key), ['dc', 'matt'], 'DC and Matt are the real friends — played like characters, nothing sexual about them (D364)')
+  ok(cast.filter(c => c.friend).every(c => undeliverable(testEmail(c.username, PINTS_SLUG))), 'a friend’s seeded account is sent nothing either — the boys sign in with the shared password')
+  eq(cast.find(c => c.key === 'jed')?.forms, ['wild'], 'Jed is only ever wild')
+  ok(cast.find(c => c.key === 'dc')!.forms!.filter(f => f === 'good' || f === 'hot').length > cast.find(c => c.key === 'matt')!.forms!.filter(f => f === 'good' || f === 'hot').length, 'DC plays like a 3.3 grinder; Matt’s game is leaving him')
+  const badForms = readCharacters({ characters: [{ ...cast[0], forms: ['legendary'] }] }, deny)
+  ok(!badForms.ok && /forms/.test(badForms.error), 'a form that is not a card form is refused')
   for (const c of cast) {
     ok(usernameIssue(c.username) === null, `${c.name}: a username the site itself accepts`)
     ok(undeliverable(testEmail(c.username, PINTS_SLUG)), `${c.name}: an address nothing is sent to`)
@@ -390,7 +396,8 @@ function cardTests() {
   ok(plan.every(p => p.certify), 'all certified, so Results and Golfer of the Year have a season')
   const sats = plan.filter(p => new Date(`${p.day}T12:00:00Z`).getUTCDay() === 6)
   eq(sats.length, 6, 'six Saturdays')
-  ok(sats.every(p => !p.groups.flat().includes('elizabeth')), 'a 6 Day member never on a Saturday')
+  const sixDay = cast.filter(c => c.membership === '6 Day').map(c => c.key)
+  ok(sixDay.length > 0 && sats.every(p => !p.groups.flat().some(k => sixDay.includes(k))), 'a 6 Day member never on a Saturday')
   const ladies = plan.find(p => p.entry?.genders?.[0] === 'F')
   ok(!!ladies && ladies.groups.flat().every(k => cast.find(c => c.key === k)?.gender === 'F'), 'a ladies’ competition, women only')
   const seniors = plan.find(p => p.entry?.membership === 'Senior')
@@ -542,7 +549,10 @@ function weekTests() {
     }
     ok(w.competitions.every(c => !c.entry?.genders || c.groups.flat().every(k => cast.find(x => x.key === k)?.gender === 'F')), `${wk}: a ladies’ competition has only women`)
     ok(w.competitions.every(c => !c.entry?.membership || c.groups.flat().every(k => cast.find(x => x.key === k)?.membership === c.entry!.membership)), `${wk}: a membership’s competition has only its members`)
-    ok(w.competitions.every(c => new Date(`${c.day}T12:00:00Z`).getUTCDay() !== 6 || !c.groups.flat().includes('elizabeth')), `${wk}: a 6 Day member never on a Saturday`)
+    const sixDay = cast.filter(c => c.membership === '6 Day').map(c => c.key)
+    ok(w.competitions.every(c => new Date(`${c.day}T12:00:00Z`).getUTCDay() !== 6 || !c.groups.flat().some(k => sixDay.includes(k))), `${wk}: a 6 Day member never on a Saturday`)
+    const talk = [...(w.posts ?? []).flatMap(p => [p.text, ...(p.comments ?? []).map(x => x.text)]), ...(w.own ?? []).flatMap(o => [o.text, ...(o.comments ?? []).map(x => x.text)]), ...(w.results ?? []).flatMap(x => x.comments.map(t => t.text))]
+    ok(talk.every(t => deniedName(t, deny) === null), `${wk}: no real living person named in its notices and statuses`)
   }
 
   section('A week file that would touch a real member is refused (D314)')
@@ -564,7 +574,7 @@ function weekTests() {
   ok(!readWeek(orphan, cast).ok, 'a player with form in no group')
   const sp = JSON.parse(JSON.stringify(base)); sp.competitions[1].set = [{ who: 'jed', hole: 5, gross: 3 }]
   ok(!readWeek(sp, cast).ok, 'a set piece for somebody not playing')
-  const mp = JSON.parse(JSON.stringify(base)); mp.competitions[3].comments.push({ on: 'elizabeth', by: 'cj', text: 'x' })
+  const mp = JSON.parse(JSON.stringify(base)); mp.competitions[2].comments.push({ on: 'peggy', by: 'cj', text: 'x' })
   ok(!readWeek(mp, cast).ok, 'a comment on a card that does not exist')
   const badForm = JSON.parse(JSON.stringify(base)); badForm.competitions[0].players.jed = 'legendary'
   ok(!readWeek(badForm, cast).ok, 'a form that is not a word or a number')
@@ -573,7 +583,7 @@ function weekTests() {
   section('Steps, hashes and status')
   const w = (readWeek(base, cast) as { ok: true; week: import('../lib/testClub').WeekFile }).week
   const steps = weekSteps(w)
-  eq(steps.length, 4 * 2 + 3 + 1 + (w.groups?.length ?? 0) + (w.posts?.length ?? 0) + (w.own?.length ?? 0) + (w.results?.length ?? 0),
+  eq(steps.length, 4 * 2 + 3 + 1 + (w.groups?.length ?? 0) + (w.posts?.length ?? 0) + (w.own?.length ?? 0) + (w.results?.length ?? 0) + (w.events?.length ?? 0),
     'a competition and its banter each, each casual time, the friendships, each group, and each notice, status and talk under a result (D333, D343)')
   {
     const noFriend = JSON.parse(JSON.stringify(base)); noFriend.groups = [{ key: 'grp-x', name: 'X', by: 'jed', members: ['tom'] }]
@@ -582,6 +592,20 @@ function weekTests() {
     ok(!wrongGroup.own?.[0] || !readWeek(wrongGroup, cast).ok, 'a status goes in a group its author is in')
   }
   ok((w.posts?.length ?? 0) > 0 && (w.own?.length ?? 0) > 0 && (w.results?.length ?? 0) > 0 && (w.friends?.length ?? 0) > 0, 'this week uses every new piece')
+
+  section('The club’s own events in a week file (D364)')
+  {
+    ok((w.events?.length ?? 0) > 0, 'this week puts the club’s own events on its calendar')
+    ok((w.events ?? []).every(e => eventDraft(e).ref === `test:${e.key}`), 'each kept under a Ref, so loading again finds it')
+    const ev = (e: Record<string, unknown>) => { const b = JSON.parse(JSON.stringify(base)); b.events = [{ key: 'wk-ev', title: 'X', type: 'SOCIAL', day: '2026-11-25', ...e }]; return readWeek(b, cast) }
+    ok(ev({}).ok, 'a plain social event reads')
+    ok(ev({ day: '2026-12-19' }).ok, 'a dinner weeks ahead reads — an event is announced early')
+    ok(!ev({ day: '2026-11-20' }).ok, 'never before the week')
+    ok(!ev({ type: 'GOLF', office: true }).ok, 'a Golf event is never Office only — the Clubhouse’s own rule')
+    ok(!ev({ type: 'SOCIAL', blocksSheet: true }).ok, 'only Golf or Course takes the tee sheet')
+    ok(!ev({ type: 'PARTY' }).ok, 'a type the club does not have')
+    ok(/action: 'event\.save'/.test(read('app/admin/test-club/social.ts')), 'put on the calendar through the Clubhouse’s own action, as the office')
+  }
 
   section('Streams v2 in a week file (D333)')
   {

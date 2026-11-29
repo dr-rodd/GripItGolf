@@ -1,0 +1,212 @@
+{
+  "week": "2026-11-30",
+  "title": "Week of Mon 30 Nov 2026",
+  "competitions": [
+    {
+      "key": "wk-1201-ladies",
+      "name": "Ladies' Christmas Stableford",
+      "day": "2026-12-01",
+      "scoring": "stableford",
+      "entry": { "genders": ["F"] },
+      "players": { "sloan": "steady", "elaine": "good", "cj": "steady", "peggy": "hot" },
+      "groups": [["peggy", "cj", "sloan", "elaine"]],
+      "certify": true,
+      "statuses": {
+        "peggy": "Christmas jumpers compulsory. Mine says 'Ho Ho No, Pierce'. Three men asked what it meant. Pierce didn't ask. Pierce knew.",
+        "cj": "Ladies' Christmas Stableford. Mulled wine at the turn. I'm not saying it helped. I'm saying I don't remember the 11th.",
+        "sloan": "Ran the numbers: jumper-to-handicap correlation is 0.71. The uglier the jumper, the better the golf. Elaine's was hideous.",
+        "elaine": "My jumper had a light-up Rudolph. Peggy said it was 'a choice'. Sloan said it was 'data'. Rudolph died on the 14th."
+      },
+      "comments": [
+        { "on": "peggy", "by": "pierce", "text": "Peggy, that jumper is hostile. I've a mind to complain to the Lady Captain." },
+        { "on": "peggy", "by": "cj", "text": "Pierce, the Lady Captain made it. She's ordering twenty more. You're getting one for Christmas. You'll wear it to the dinner." },
+        { "on": "peggy", "by": "don", "text": "Nice jumper, Peggy." },
+        { "on": "peggy", "by": "peggy", "text": "Don, there's one in your size. It says 'Ho Ho Home By Six'. Your wife's paid for it." },
+        { "on": "elaine", "by": "tom", "text": "Flashing lights on the course. It's a golf club, not a discotheque." },
+        { "on": "elaine", "by": "elaine", "text": "Tom, you haven't been to a discotheque since the Titanic had one. Get OUT. Go on. Out." },
+        { "on": "cj", "by": "jed", "text": "CJ, mulled wine at the turn is a fine tradition going back to the Plantagenets. Did I ever tell you about the Plantagenets?" },
+        { "on": "cj", "by": "cj", "text": "Sir, every day. Every single day." }
+      ]
+    },
+    {
+      "key": "wk-1202-hamper",
+      "name": "Christmas Hamper Stableford",
+      "day": "2026-12-02",
+      "scoring": "stableford",
+      "players": { "dc": "good", "matt": "good", "saul": "steady", "michael": "steady", "jed": "wild", "cj": "poor", "don": "steady", "paddy": "good", "gob": "awful", "tom": "steady", "pierce": "poor", "elaine": "steady" },
+      "groups": [["dc", "matt", "saul", "michael"], ["jed", "cj", "don", "paddy"], ["gob", "tom", "pierce", "elaine"]],
+      "certify": true,
+      "statuses": {
+        "matt": "Driver found the fairway six times. I'm not saying I'm back. I'm saying I'm not dead. Hamper's got a ham in it.",
+        "dc": "Matt hit six fairways. SIX. Bang. Bang. Bang. Bang. Bang. Bang. I've never been prouder of anything I didn't do.",
+        "saul": "Steady day. No inquiries, no witnesses, no incidents. Boring. I feel sick. Somebody sue somebody, please.",
+        "michael": "Played with DC, Matt and Saul. DC cried on the 16th when Matt split the fairway. Saul tried to bill him for the tissue.",
+        "jed": "Christmas Hamper. A hamper is a Norman word, hanaper, a case for goblets. CJ's asked me to stop telling the group.",
+        "cj": "The President explained the etymology of 'hamper' on all eighteen tees. I'd have a better card if I'd been deaf.",
+        "don": "Christmas Hamper. A ham, a pudding and a bottle of port. I'll have finished the port by the time I'm home. If I go home.",
+        "paddy": "Good round. Don's ball position is a crime against the game and Jed's backswing is a hostage video. Merry Christmas.",
+        "gob": "Bad round. The hamper's a trick. I opened it and there was no dove in it. Who does a Christmas thing without a dove?",
+        "tom": "A hamper competition. In my day the prize was a goose and you had to catch it. Gob tried to catch Elaine.",
+        "pierce": "Rotten luck. I've ordered my own hamper from Fortnum's. It's bigger than the club's. I'll display it in the bar.",
+        "elaine": "Gob tried to 'catch' me on the 9th 'for the goose'. I put a 7-iron somewhere a 7-iron shouldn't go. He's fine. Mostly."
+      },
+      "comments": [
+        { "on": "matt", "by": "dc", "text": "Matt. Six fairways. The swing on 16 was 2017. Pure 2017. I'm closing the folder. No I'm not, I'm starting a new one called 'The Comeback'. Bang." },
+        { "on": "matt", "by": "sloan", "text": "Matt, six fairways is a four-sigma event on your recent form. Either you're back or the universe is broken. I'll check both." },
+        { "on": "matt", "by": "matt", "text": "Thanks, lads. I've been told the driver support group is now a celebration group. Snacks still provided." },
+        { "on": "matt", "by": "michael", "text": "Matt, I watched DC well up on 16. He tried to hug you and you were already walking. That's the old Matt." },
+        { "on": "saul", "by": "cj", "text": "Saul, no inquiries this week. I'm almost suspicious." },
+        { "on": "saul", "by": "saul", "text": "CJ, the best crimes are the ones you never hear about. Not that there was one. There wasn't. Who's asking?" },
+        { "on": "gob", "by": "elaine", "text": "Gob, if you ever try to 'catch the goose' on a golf course again, the goose will be you and I'll be the one with the oven." },
+        { "on": "gob", "by": "michael", "text": "Gob, the hamper isn't a trick. The hamper is a hamper. You put your head in it on the 18th green. In front of the Lady Captain." },
+        { "on": "pierce", "by": "tom", "text": "Pierce has ordered a hamper bigger than the club's. Vulgar. In my day a man was content with what he won." },
+        { "on": "pierce", "by": "peggy", "text": "Tom, in your day a man was content because nobody had invented women's suffrage yet. Pierce, put the Fortnum's in the raffle and buy a bit of goodwill. You're overdrawn." },
+        { "on": "jed", "by": "dc", "text": "Jed, you told us about the hanaper on every tee. I can recite it now. That's what you've done to me. I remember things and now I remember THAT." },
+        { "on": "paddy", "by": "don", "text": "Paddy, my ball position's fine. It's my life position that's the problem." }
+      ]
+    },
+    {
+      "key": "wk-1206-turkey",
+      "name": "Sunday Turkey Medal",
+      "day": "2026-12-06",
+      "scoring": "strokes",
+      "players": { "dc": "hot", "matt": "steady", "paddy": "steady", "jed": "wild", "saul": "good", "gob": "poor", "don": "steady", "michael": "good", "peggy": "good", "sloan": "steady", "tom": "steady", "pierce": "steady" },
+      "groups": [["dc", "matt", "paddy", "jed"], ["saul", "gob", "don", "michael"], ["peggy", "sloan", "tom", "pierce"]],
+      "certify": true,
+      "statuses": {
+        "dc": "Bang. Bang. Bang. Turkey Medal, frost on the greens, ball-striking like a laser. Off 3.3 and the 3 is nervous.",
+        "matt": "Steady again. Three weeks running. DC said 'bang' when I made bogey on 7 because it 'could have been worse'. Fair.",
+        "paddy": "DC beat me to the punch on every swing tip today. I'm the pro. I'm the PRO. The man has a full-time job and a memory problem.",
+        "jed": "Sunday Turkey Medal. Ben Franklin wanted the turkey as the national bird. Ben Franklin never had to get up and down from that bunker on 3.",
+        "saul": "Good card, all legit, DC was two groups away so you'll just have to trust me. That's what trust is. Paying for it.",
+        "gob": "Turkey Medal. I gobbled on the first tee. Nobody laughed. Michael says that's because my name is Gob. It's not related, Michael.",
+        "don": "Frost, fog and a hangover. The turkey was me. I'll see you all at the bar when they open. They open at twelve. It's 11:58.",
+        "michael": "Good round. Sat with Saul, Gob and Don. Saul invoiced Gob for a ruling, Don slept on the bench at 8, Gob gobbled. I love it here.",
+        "peggy": "Played with Pierce, Tom and Sloan. Pierce called it a 'mixed' four. Tom called it 'a mistake'. Sloan called them both 'irrelevant'.",
+        "sloan": "Played with Pierce and Tom. Their combined wrongness exceeded the energy output of a small sun. Peggy and I were fine.",
+        "tom": "Two women in my four on a Sunday. One of them hit it past me on 9 and said nothing. That's worse than saying something.",
+        "pierce": "Medal in a frost. Peggy and Sloan in my group. Rather enjoyed it. Don't tell anyone. They'd never let me forget it."
+      },
+      "comments": [
+        { "on": "dc", "by": "paddy", "text": "DC, I've no notes. That's the worst thing I've ever had to say. I always have notes. I'll have one by Tuesday." },
+        { "on": "dc", "by": "matt", "text": "DC, you said 'bang' 23 times today and one of them was at a robin. The robin had done nothing." },
+        { "on": "dc", "by": "dc", "text": "Matt, the robin landed on the green on 5 as I holed out. That's a bang. You don't argue with nature." },
+        { "on": "matt", "by": "sloan", "text": "Matt, three steady weeks. I'm formally retiring the decline chart. I'll be replacing it with one called 'Hope'. It's upsetting me already." },
+        { "on": "jed", "by": "dc", "text": "Jed, you didn't get up and down from that bunker on 3. You took three to get out, wiped it, and marked a 5. I was standing next to you, sir." },
+        { "on": "jed", "by": "jed", "text": "DC, three to get out is a matter of record. A 5 is a matter of the heart." },
+        { "on": "saul", "by": "dc", "text": "Saul, I wasn't two groups away. I was on the 6th tee, 150 yards behind you, with binoculars. I watched you on 4. Bang." },
+        { "on": "saul", "by": "saul", "text": "DC, that's surveillance without a warrant. Anything you saw is inadmissible. Fruit of the poisonous binoculars." },
+        { "on": "tom", "by": "peggy", "text": "Tom, I hit it past you on 9 and said nothing because nothing was the most polite thing available. You're welcome." },
+        { "on": "pierce", "by": "sloan", "text": "Pierce enjoyed playing with two women and said nothing awful for four hours. Statistically unprecedented. I've screenshotted his card." },
+        { "on": "pierce", "by": "pierce", "text": "Sloan, I said several awful things. They just ignored them. It was the most respected I've felt in years." },
+        { "on": "pierce", "by": "peggy", "text": "Pierce, we didn't ignore them. They're on page ten. I'm starting a second volume." },
+        { "on": "gob", "by": "michael", "text": "Gob, it is related. Your name is Gob. You gobbled. It's the one joke you've made that you didn't intend." }
+      ]
+    }
+  ],
+  "casual": [],
+  "friends": [
+    ["jed", "cj"], ["cj", "sloan"], ["cj", "peggy"], ["sloan", "elaine"], ["elaine", "don"], ["don", "paddy"], ["don", "peggy"],
+    ["paddy", "michael"], ["michael", "gob"], ["gob", "pierce"], ["pierce", "tom"], ["tom", "paddy"], ["sloan", "michael"],
+    ["don", "jed"], ["jed", "paddy"], ["pierce", "michael"], ["elaine", "tom"], ["peggy", "elaine"], ["peggy", "sloan"],
+    ["saul", "gob"], ["saul", "jed"], ["saul", "pierce"], ["saul", "don"], ["dc", "matt"], ["dc", "paddy"], ["dc", "saul"],
+    ["dc", "jed"], ["dc", "michael"], ["matt", "michael"], ["matt", "sloan"], ["matt", "gob"], ["sloan", "tom"], ["elaine", "matt"]
+  ],
+  "groups": [
+    { "key": "grp-westwing", "name": "The West Wing", "by": "jed", "members": ["cj", "don", "paddy", "saul", "dc"] },
+    { "key": "grp-sunday", "name": "Sunday morning", "by": "elaine", "members": ["sloan", "don", "tom", "peggy"] },
+    { "key": "grp-bar", "name": "The 19th", "by": "pierce", "members": ["gob", "tom", "michael", "saul"] },
+    { "key": "grp-bang", "name": "The Bang Club", "by": "dc", "members": ["matt", "paddy", "saul", "michael"] },
+    { "key": "grp-driver", "name": "Matt's Driver Support Group", "by": "sloan", "members": ["matt", "michael", "peggy", "elaine"] },
+    { "key": "grp-locker", "name": "Ladies' Locker Room", "by": "peggy", "members": ["cj", "elaine", "sloan"] }
+  ],
+  "posts": [
+    {
+      "key": "wk-1130-frost",
+      "by": "cj",
+      "day": "2026-11-30",
+      "time": "08:15",
+      "title": "Frost",
+      "text": "Frost this morning: the course opens at 10:00, temporary greens on all eighteen until the frost lifts. The greenkeeper decides, not the President. Not even if he says it's an executive order.\n\nBuggies off the course until further notice. Pierce, that includes the one with the minibar.",
+      "comments": [
+        { "by": "jed", "text": "CJ, I would never issue an executive order about frost. I'd issue a proclamation." },
+        { "by": "pierce", "text": "The minibar buggy is a mobility aid. My doctor has signed a note." },
+        { "by": "saul", "text": "I can confirm the doctor signed the note. I was holding the doctor's hand at the time. Legally." },
+        { "by": "cj", "text": "Pierce, your doctor is your nephew and the note is on a Cointreau napkin." },
+        { "by": "dc", "text": "Temporary greens on eighteen. That's 6.4 putts a round we'll all save. Matt, that's your handicap cut sorted. Bang." }
+      ]
+    },
+    {
+      "key": "wk-1203-names",
+      "by": "cj",
+      "day": "2026-12-03",
+      "time": "12:00",
+      "title": "Christmas dinner: names so far",
+      "text": "Thirty-one names for the dinner so far, and one inflatable plus-one, which the committee has decided not to fight.\n\nTables are long, seating is by the office, and nobody is sitting beside Pierce who has not asked to. So far nobody has asked to. Names to me by Friday 11 December.",
+      "comments": [
+        { "by": "pierce", "text": "I'll sit with Bernadette. She's the only one who's never interrupted me." },
+        { "by": "elaine", "text": "Pierce, she can't interrupt you, she's a balloon. That's not chemistry. That's a hostage situation." },
+        { "by": "gob", "text": "CJ, can I do a magic act between the main and the dessert? Nothing with doves. Possibly with doves." },
+        { "by": "cj", "text": "Gob, no. Write it down. No." },
+        { "by": "matt", "text": "Put me beside DC. If I'm not, he'll recite my scorecard to whoever is." },
+        { "by": "peggy", "text": "I've done a seating plan. It's colour-coded by who has been sent a written warning. Pierce is red. Pierce's whole table is red." }
+      ]
+    }
+  ],
+  "events": [
+    { "key": "wk-1130-kids", "title": "Juniors' Christmas party", "type": "SOCIAL", "day": "2026-12-13", "start": "14:00", "end": "17:00", "place": "Clubhouse", "notes": "Santa, a putting competition and a magic act. Not Gob's. Gob has asked. The answer is no." },
+    { "key": "wk-1130-xmasday", "title": "Christmas morning fourball", "type": "GOLF", "day": "2026-12-25", "start": "08:00", "end": "11:00", "blocksSheet": true, "notes": "Draw for partners on the 1st tee at 7:45. Mulled wine on the 10th. Off the course by eleven, or your family will divorce you. Don, this means you." },
+    { "key": "wk-1130-newyear", "title": "New Year's Day hangover scramble", "type": "GOLF", "day": "2027-01-01", "start": "11:00", "end": "14:00", "blocksSheet": true, "notes": "Teams on the day. Fry in the clubhouse after. Last year's winners were asleep by the 6th and still won." },
+    { "key": "wk-1130-quiz", "title": "Quiz night", "type": "SOCIAL", "day": "2026-12-04", "start": "20:00", "end": "23:00", "place": "Bar", "notes": "Teams of four. Jed is not allowed to be the quizmaster again. Jed is not allowed to correct the quizmaster either." },
+    { "key": "wk-1130-hamper", "title": "Hamper raffle packing", "type": "MISC", "day": "2026-12-01", "start": "18:00", "end": "19:30", "place": "Committee room", "office": true, "notes": "Volunteers to pack the raffle hampers. Keep Don away from the port." }
+  ],
+  "own": [
+    { "key": "wk-1130-dc", "by": "dc", "day": "2026-11-30", "time": "21:00", "group": "grp-bang",
+      "text": "Matt hit the range tonight and the driver went straight four times in a row. FOUR. I filmed it. I've watched it eleven times. Bang. Bang. Bang. Bang.",
+      "comments": [
+        { "by": "matt", "text": "DC, please stop sending me the video. My wife thinks you're stalking me." },
+        { "by": "paddy", "text": "That's what I've been telling him since June. Shorter backswing, quieter hands. You're welcome, Matt. Invoice is in the post." },
+        { "by": "saul", "text": "Matt, if the driver's back, you need representation. Endorsements, appearance fees, a Netflix documentary." },
+        { "by": "michael", "text": "Four in a row. That's three more than Gob has ever managed of anything." }
+      ] },
+    { "key": "wk-1201-peggy", "by": "peggy", "day": "2026-12-01", "time": "20:00", "group": "grp-locker",
+      "text": "Volume two of the Pierce file has begun. Page one: he asked the Lady Captain if she'd 'had work done' at the Christmas Stableford. She had not. She has now had him banned from the raffle.",
+      "comments": [
+        { "by": "cj", "text": "Seconded and minuted. The raffle ban stands. It's the first unanimous vote this club has had since the smoking ban." },
+        { "by": "elaine", "text": "Banned from the raffle! He'll buy the raffle. Watch. He'll buy the whole raffle and then raffle it himself." },
+        { "by": "sloan", "text": "I've priced it. He can afford it, but only just. His father's towelette money is not what it was." }
+      ] },
+    { "key": "wk-1202-jed", "by": "jed", "day": "2026-12-02", "time": "21:30", "group": "grp-westwing",
+      "text": "Friendly reminder that in 1621 the Pilgrims played no golf at all and look how that turned out. Quiz night Friday. I'm not the quizmaster. I've been told.",
+      "comments": [
+        { "by": "cj", "text": "Sir, that's not a reminder, it's a non sequitur. And you're not allowed to correct the quizmaster either." },
+        { "by": "don", "text": "Jed, if you want to win a quiz, put me on your team. I don't know anything, but I know the barman." },
+        { "by": "saul", "text": "Jed, I'll be your team's legal advisor. If you lose, we appeal. I've appealed a pub quiz before. Won on a technicality." },
+        { "by": "dc", "text": "Jed, the 1621 harvest was in Plymouth, Massachusetts. The 1621 Pints Golf Club does not exist. Bang, sir." }
+      ] },
+    { "key": "wk-1203-gob", "by": "gob", "day": "2026-12-03", "time": "18:00", "group": "grp-bar",
+      "text": "CJ has banned me from doing magic at the juniors' Christmas party. I've made a huge mistake. Not about the magic. About the dove I already bought. He's in my car.",
+      "comments": [
+        { "by": "michael", "text": "Gob, there's a dove in your car in December? Gob, open a window. Not too much. Open a window." },
+        { "by": "pierce", "text": "Gob, I'll take the dove. I've always wanted a pet that stays." },
+        { "by": "saul", "text": "Pierce, the dove has rights. Gob, the dove has better rights than you." },
+        { "by": "tom", "text": "In my day a dove was a pie." },
+        { "by": "michael", "text": "Tom, in your day everything was a pie. The dove is staying in Gob's car until Gob learns his lesson. Gob will not learn his lesson." }
+      ] },
+    { "key": "wk-1204-sloan", "by": "sloan", "day": "2026-12-04", "time": "23:10", "group": "grp-driver",
+      "text": "Matt's Driver Support Group, week two: motion to rename it the Matt's Driver Appreciation Society. Data supports it. I'm as shocked as you.",
+      "comments": [
+        { "by": "matt", "text": "Seconded. Snacks now celebratory. Somebody bring champagne. Not Gob, he'll put it in a flute and chip it." },
+        { "by": "michael", "text": "Third. I still say keep the 3-wood in the bag. Just in case." },
+        { "by": "peggy", "text": "I'll revise the eulogy into a birth announcement. 'It went straight, as it now lives.'" },
+        { "by": "elaine", "text": "This is the most emotional I've been about a man's equipment in years. Don't tell Don." }
+      ] },
+    { "key": "wk-1206-tom", "by": "tom", "day": "2026-12-06", "time": "16:00", "group": "grp-sunday",
+      "text": "Peggy hit it past me on 9 today and then didn't gloat. I don't know how to process it. I've written to the committee to ask what it means.",
+      "comments": [
+        { "by": "peggy", "text": "Tom, I am the committee's correspondence. Your letter has been filed under 'growth'." },
+        { "by": "elaine", "text": "Tom, that's called class. You've never seen it up close. Have a lie down." },
+        { "by": "sloan", "text": "Tom, it means you're getting old and she's getting better. The two lines crossed on the 9th. I have a chart." }
+      ] }
+  ]
+}

@@ -20,7 +20,7 @@ import { bookCasual } from './casual'
 import { postBanter } from './banter'
 import { playCompetition } from './play'
 import { readRoster } from './roster'
-import { befriend, makeGroups, postNotice, postOwn, talkOnResult } from './social'
+import { befriend, makeGroups, postNotice, postOwn, putEvent, talkOnResult } from './social'
 
 type Db = ReturnType<typeof createAdminClient>
 
@@ -119,6 +119,17 @@ export async function loadWeek(o: {
     const r = await talkOnResult(ctx, x)
     lines.push(...r.lines)
     if (r.posted) lines.push(`${r.posted} comments under ${cast.find(c => c.key === x.winner)?.name ?? x.winner}’s result.`)
+    if (r.lines.length === 0) await record(id)
+  }
+
+  // ── The club's own events on its calendar (D364) ──
+  for (const e of week.events ?? []) {
+    if (late()) return { done: false, lines }
+    const id = `event:${e.key}`
+    if (isDone(id)) continue
+    const r = await putEvent(ctx, e)
+    lines.push(...r.lines)
+    if (r.posted) lines.push(`${e.title}: on the club’s calendar.`)
     if (r.lines.length === 0) await record(id)
   }
 

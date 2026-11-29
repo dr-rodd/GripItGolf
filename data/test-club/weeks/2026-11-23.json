@@ -1,142 +1,57 @@
 {
   "week": "2026-11-23",
   "title": "Week of Mon 23 Nov 2026",
-  "note": "The first week file (D312). Monday's and Tuesday's competitions are played the moment the week is loaded; Wednesday's Seniors' and Saturday's Medal are made and booked now and played when the week is loaded again from their day. Forms are Claude Code's calls and results are never asserted in the banter: the cards are made on the day, so a line talks about the round, not the board. Strong language and crude innuendo are fine (Ross), graphic sex and slurs are not. Streams v2 (D333): characters made friends, CJ's notices in club.stream, statuses on their own in friends.stream, and talk under the latest match play result in comp.stream. A status or notice on a day still to come is posted when the week is loaded again from its day.",
   "competitions": [
     {
       "key": "wk-1123-mon",
       "name": "Monday Mixed Stableford",
       "day": "2026-11-23",
       "scoring": "stableford",
-      "players": {
-        "jed": "wild",
-        "cj": "steady",
-        "elizabeth": "good",
-        "sloan": "hot",
-        "paddy": "steady",
-        "don": "poor",
-        "gob": "poor",
-        "michael": "good",
-        "tom": "steady",
-        "pierce": "awful",
-        "elaine": "steady"
-      },
-      "groups": [
-        [
-          "jed",
-          "cj",
-          "elizabeth",
-          "sloan"
-        ],
-        [
-          "paddy",
-          "don",
-          "gob",
-          "michael"
-        ],
-        [
-          "tom",
-          "pierce",
-          "elaine"
-        ]
-      ],
-      "set": [
-        {
-          "who": "jed",
-          "hole": 12,
-          "gross": 3
-        }
-      ],
+      "players": { "jed": "wild", "cj": "steady", "peggy": "good", "sloan": "hot", "paddy": "steady", "don": "poor", "gob": "poor", "michael": "good", "dc": "good", "matt": "awful", "saul": "hot", "tom": "steady", "pierce": "awful", "elaine": "steady" },
+      "groups": [["jed", "cj", "peggy", "sloan"], ["paddy", "don", "gob", "michael"], ["dc", "matt", "saul"], ["tom", "pierce", "elaine"]],
+      "set": [{ "who": "jed", "hole": 12, "gross": 3 }],
       "certify": true,
       "statuses": {
-        "jed": "Monday Stableford: the one competition where creative scoring is the point. A three on the 12th. I have a witness. He's a tree.",
-        "cj": "Played with the President, his bag man and a woman who asked me what time the West Wing locks up. Three hours of my life. Need a Scotch.",
-        "elizabeth": "Lovely round! Met so many interesting people. Learned a few things. Wrote nothing down. Honestly.",
-        "sloan": "Played the back nine in 17 points. Dreadful. Looked at the data. The data is me. Moving on.",
-        "paddy": "Perfect rhythm from the 4th to the 11th. Then I thought about my grip. Never think about your grip. Think about rhythm. Not your grip.",
-        "don": "Monday. A day for golf, or the other thing. Chose golf. Chose it twice. Chose the bar after.",
-        "gob": "Hit a trick shot over the lake on the 5th. Landed. In the lake. Another trick: I walked on water. Just kidding. Fetching my shoes.",
-        "michael": "Quiet round. No dramas, no ego, no brother making an entrance. I only took one deep breath on the 14th, which is a personal best.",
-        "tom": "Modern balls go too far. Modern clubs go too far. Modern fourballs have too many women in them. Played my age plus fifteen.",
-        "pierce": "Shot a score I'm not going to share. It's a round for people with more imagination than skill. I have both. The first, anyway.",
-        "elaine": "Played with Tom and Pierce. They argued about whose money was older. I'm thirty years younger and the only one with a sense of humour."
+        "jed": "A three on the 12th. Witnessed by CJ, Peggy and Sloan, who were all looking at their phones. Still counts. Still history.",
+        "cj": "Ball in the hedge on 12. Ball on the green on 12. Nobody saw the in-between. The in-between is where America lives.",
+        "peggy": "Mixed day. A man on the 1st tee asked me to take his photo, then hold his drink, then asked if I was the drinks girl.",
+        "sloan": "Monday heater. My data says I'm in form. My group says I'm insufferable. Both are true. Both are statistically robust.",
+        "paddy": "Fixed Gob's grip on 3, Don's posture on 7 and Michael's alignment on 11. Nobody paid. Pros don't work for free, lads.",
+        "don": "Couldn't face the office. Couldn't face the course either, turns out. A number that belongs in a museum of shame.",
+        "gob": "Paddy touched my grip on the 3rd without asking. I did not consent to that grip. Talking to Saul.",
+        "michael": "Gob sulked for 15 holes because Paddy fixed his grip. Best 15 holes I've spent with Gob in years.",
+        "dc": "Solid. Played with Saul and Matt. Saul was rapid, suspiciously. Matt was Matt. Chip-in on 14. Bang. BANG.",
+        "matt": "Driver: two fairways, both by accident. Irons fine. Short game fine. Soul gone. Looking into bowls.",
+        "saul": "Hot round. Pure skill. Ignore DC, he's an unreliable witness with an agenda and a photographic memory. Objection.",
+        "tom": "Mixed day. Women on every tee, a lawyer in the car park, a man in shorts in November. Golf is finished.",
+        "pierce": "Rotten luck. Elaine kept standing in my eyeline. The sun kept standing in my eyeline. Tom kept standing.",
+        "elaine": "Four and a half hours of 'in my day' and 'well, actually'. I'd rather have been at the dentist. Naked. Getting a filling."
       },
       "comments": [
-        {
-          "on": "jed",
-          "by": "cj",
-          "text": "Sir, the tree did not witness it. The tree was on the other side of the fence. I watched you drop a second ball in the rough and walk off whistling. You were whistling the national anthem."
-        },
-        {
-          "on": "jed",
-          "by": "elizabeth",
-          "text": "Congratulations on the three, Mr President! Is that a security detail or a caddie in the bushes? Which agency, if I might ask? Just curious."
-        },
-        {
-          "on": "jed",
-          "by": "sloan",
-          "text": "Jed, your three on the 12th is a 4.6 standard deviations from your mean. The tree is not a statistically valid witness."
-        },
-        {
-          "on": "jed",
-          "by": "jed",
-          "text": "Sloan, trees are among the most reliable witnesses in the historical record. See: the Oak of Mamre. See also: your last two comments, which I'd consider hearsay."
-        },
-        {
-          "on": "cj",
-          "by": "elizabeth",
-          "text": "CJ, I only asked because my cousin is thinking of visiting. What time do they usually lock up? And is there a back door?"
-        },
-        {
-          "on": "cj",
-          "by": "cj",
-          "text": "Elizabeth, you've asked about the doors five times now. Next time ask about the garden. It's lovely. It's also under surveillance."
-        },
-        {
-          "on": "paddy",
-          "by": "gob",
-          "text": "Paddy, thinking about your grip is the only thing you've ever done that ended in a happy finish."
-        },
-        {
-          "on": "gob",
-          "by": "michael",
-          "text": "Gob, the lake is eleven feet deep and full of other people's golf balls and one wedding ring. I don't know whose. Don't ask me how I know."
-        },
-        {
-          "on": "gob",
-          "by": "don",
-          "text": "He walked on water, but only after the lifeguard blew the whistle. I enjoyed it very much, I'm sorry to say."
-        },
-        {
-          "on": "don",
-          "by": "elaine",
-          "text": "Don, twice? I counted three trips to the bar between the 14th and 16th, and a conversation with a woman in a visor that went on far too long."
-        },
-        {
-          "on": "don",
-          "by": "don",
-          "text": "Elaine, that was market research."
-        },
-        {
-          "on": "tom",
-          "by": "sloan",
-          "text": "Tom, 'too many women in the fourball': the field was two women and one tree. You're losing to a statistical rounding error."
-        },
-        {
-          "on": "pierce",
-          "by": "elaine",
-          "text": "Pierce has more imagination than skill. That's accurate. His imagination is shit too."
-        },
-        {
-          "on": "elaine",
-          "by": "tom",
-          "text": "Elaine, my money is older than your family tree. Show some respect for your elders."
-        },
-        {
-          "on": "elaine",
-          "by": "sloan",
-          "text": "Tom, your money is older than the euro, and about as useful."
-        }
+        { "on": "jed", "by": "cj", "text": "For the record, Mr President: 'the in-between' is not a rule of golf and a hedge is not a free drop. Second time I've said both this week. It's Monday." },
+        { "on": "jed", "by": "peggy", "text": "Jed, I wasn't on my phone. I was taking notes. I have the hedge, the ball, and the face you made when you saw me writing." },
+        { "on": "jed", "by": "dc", "text": "Jed, that's two threes on the 12th this year. Both times the ball was in the hedge ninety seconds before. 'Coincidence' is a strong word, sir. Bang." },
+        { "on": "peggy", "by": "pierce", "text": "Peggy, a girl who can hold a drink AND a putter. Marry me." },
+        { "on": "peggy", "by": "peggy", "text": "Pierce, I can hold a drink, a putter and a grudge. Pick which one you'd like back, and where." },
+        { "on": "peggy", "by": "sloan", "text": "Pierce, she's taken. By the ladies' section. We're keeping her and we've changed the locks." },
+        { "on": "peggy", "by": "don", "text": "Peggy, who asked if you were the drinks girl?" },
+        { "on": "peggy", "by": "peggy", "text": "Don. It was you. On the first tee. Sunglasses on, at eight in the morning, in November. The invoice is on your desk." },
+        { "on": "sloan", "by": "tom", "text": "A woman in form. Lord help us, she'll be wanting a locker next." },
+        { "on": "sloan", "by": "elaine", "text": "Tom, she has a locker. Next to yours. She keeps her trophies in it. You keep your teeth in yours." },
+        { "on": "gob", "by": "paddy", "text": "Gob, I touched your grip because it was an affront to God. Both thumbs down the shaft, like a gentleman, not a man strangling a chicken in a car park." },
+        { "on": "gob", "by": "gob", "text": "Paddy, how I hold my shaft is between me and my shaft." },
+        { "on": "gob", "by": "saul", "text": "Gob, you've got a case. Unsolicited grip adjustment, emotional distress, loss of trick-shot earnings. We go after the pro's indemnity. Thirty-three percent. Forty if it gets weird." },
+        { "on": "dc", "by": "matt", "text": "Eleven bangs. I counted. Eleven times I heard 'bang' and eleven times I died a little. Fair play on the chip-in. Prick." },
+        { "on": "matt", "by": "dc", "text": "Matt, the drive on 9 went backwards onto the 8th tee box. Twenty years playing this game, never seen it. I'll never unsee it. I'll be telling your grandkids." },
+        { "on": "matt", "by": "sloan", "text": "Matt's driving accuracy is now within the margin of error of zero. I need a smaller axis. I may need a microscope." },
+        { "on": "saul", "by": "dc", "text": "Saul, you marked a 4 on the 7th. You were in the ditch. Then you weren't. I watched you 'drop' it with your foot, Saul. Your FOOT." },
+        { "on": "saul", "by": "saul", "text": "DC, my client the ball experienced a sudden change of venue. Happens all the time. Perfectly legal in several states. Not this one. But several." },
+        { "on": "pierce", "by": "elaine", "text": "Pierce, I was in your eyeline because I was walking to MY ball, which was in front of YOUR ball. On every hole. Get. OUT." },
+        { "on": "pierce", "by": "tom", "text": "Pierce asked me to stop standing. I'm eighty, Pierce. Standing is my whole sport now." },
+        { "on": "pierce", "by": "michael", "text": "Tom, that's the first thing you've ever said that I agree with. Pierce, let the man stand." },
+        { "on": "don", "by": "peggy", "text": "Don, the office has run beautifully without you since eleven. Three campaigns signed off. I've had your chair cleaned. Twice." },
+        { "on": "michael", "by": "gob", "text": "Michael, I wasn't sulking. I was in mourning. For my old grip. It was a good grip. It had friends." },
+        { "on": "tom", "by": "sloan", "text": "Tom, the man in shorts was you. You'd forgotten your trousers. Michael lent you his waterproofs on the 4th. We all saw. We will all always see." }
       ]
     },
     {
@@ -144,73 +59,30 @@
       "name": "Tuesday Ladies' Stableford",
       "day": "2026-11-24",
       "scoring": "stableford",
-      "entry": {
-        "genders": [
-          "F"
-        ]
-      },
-      "players": {
-        "sloan": "good",
-        "elaine": "steady",
-        "cj": "hot",
-        "elizabeth": "steady"
-      },
-      "groups": [
-        [
-          "sloan",
-          "elaine",
-          "cj",
-          "elizabeth"
-        ]
-      ],
+      "entry": { "genders": ["F"] },
+      "players": { "sloan": "good", "elaine": "steady", "cj": "hot", "peggy": "steady" },
+      "groups": [["sloan", "elaine", "cj", "peggy"]],
       "certify": true,
       "statuses": {
-        "cj": "Ladies' day. A round without a single mention of the Constitution, the pool or the Commander-in-Chief. Sort of. I said it once on the 9th.",
-        "sloan": "Eleven fairways, four three-putts. One bar of chocolate on the 11th. All fuel, all spreadsheet-justified.",
-        "elaine": "Played well, apparently. I was thinking about the guy in the pro shop. He's got great forearms. Don't tell Sloan.",
-        "elizabeth": "Another lovely ladies' round. I asked CJ about her weekend and I think she's warming to me. Honestly I'm just a regular golfer."
+        "sloan": "Zero men, zero gimmes demanded, zero lectures on 'the female swing'. Round time 3h12. The men take 4h40. Data.",
+        "elaine": "Peggy told the bar staff to stop calling us 'girls'. Bar staff are now terrified of us. Perfect Tuesday.",
+        "cj": "Best round of my year. Nobody to call a ball in the gorse 'a matter of faith'. I'm almost emotional.",
+        "peggy": "CJ unstoppable, Sloan timing everything, Elaine screaming at a pheasant. Ideal Tuesday. Back to the office by three."
       },
       "comments": [
-        {
-          "on": "elaine",
-          "by": "sloan",
-          "text": "I knew it. I saw you staring. Forearms. Nine out of ten, Elaine. I'd be embarrassed too."
-        },
-        {
-          "on": "elaine",
-          "by": "tom",
-          "text": "A ladies' day on a Tuesday. In my day you'd have been at home with the washing."
-        },
-        {
-          "on": "elaine",
-          "by": "elaine",
-          "text": "Tom, in your day you'd have been at home too. Your wife had the sense to leave you the house. I'd rather be here."
-        },
-        {
-          "on": "cj",
-          "by": "elizabeth",
-          "text": "CJ, you played so well! Is the President as relaxed as you? Do you ever play together? Just the two of you? With nobody else around?"
-        },
-        {
-          "on": "cj",
-          "by": "cj",
-          "text": "Elizabeth, no. And please stop. The next one goes in the file."
-        },
-        {
-          "on": "sloan",
-          "by": "cj",
-          "text": "Sloan, chocolate is fine. Chocolate and a three-putt is a lifestyle."
-        },
-        {
-          "on": "elizabeth",
-          "by": "pierce",
-          "text": "Elizabeth, a woman who listens that closely is a woman who wants to be listened to. My door is always open. Like my heart. Like my wallet."
-        },
-        {
-          "on": "elizabeth",
-          "by": "elaine",
-          "text": "Elizabeth, Pierce's heart is a revolving door and his wallet is a hostage situation. Run."
-        }
+        { "on": "peggy", "by": "pierce", "text": "A ladies' competition, how quaint. Who keeps score, ladies, or do you just share feelings?" },
+        { "on": "peggy", "by": "peggy", "text": "Pierce, we keep score, we sign for it, the club certifies it, and we keep a separate list just for you. It's the long one. It's laminated." },
+        { "on": "cj", "by": "jed", "text": "CJ, magnificent. I'd have come to watch but they don't let men in on Tuesdays." },
+        { "on": "cj", "by": "cj", "text": "Sir, nobody stops men watching. They stop men talking. Which is why you didn't come." },
+        { "on": "elaine", "by": "sloan", "text": "Elaine's pheasant scream peaked at 104 decibels. Louder than a jet engine. The pheasant has filed a complaint." },
+        { "on": "elaine", "by": "saul", "text": "I'm representing the pheasant. Elaine, settle now. Birdseed, an apology, and you never wear that visor again." },
+        { "on": "sloan", "by": "tom", "text": "Three hours twelve? In my day we played it in two and a half, and the women stayed at home." },
+        { "on": "sloan", "by": "sloan", "text": "Tom, in your day the course was nine holes, the women were running the farm, and your 'two and a half hours' included forty minutes looking for your pipe." },
+        { "on": "peggy", "by": "don", "text": "Peggy, I hear you made the bar staff cry." },
+        { "on": "peggy", "by": "elaine", "text": "Don, she made them stop calling her sweetheart. If that's crying, they've been weeping since 1962." },
+        { "on": "cj", "by": "dc", "text": "CJ, best card you've had since the Ladies' in June. You'd have had the Ladies' record if you hadn't three-putted 17. I'm sorry. I remember things." },
+        { "on": "cj", "by": "cj", "text": "DC, how do you know about June? You weren't there. Nobody was there." },
+        { "on": "cj", "by": "dc", "text": "CJ, I've read every card on the board since August. I've nothing else going on. Bang." }
       ]
     },
     {
@@ -218,284 +90,89 @@
       "name": "Wednesday Seniors' Stableford",
       "day": "2026-11-25",
       "scoring": "stableford",
-      "entry": {
-        "membership": "Senior"
-      },
-      "players": {
-        "tom": "steady",
-        "pierce": "poor"
-      },
-      "groups": [
-        [
-          "tom",
-          "pierce"
-        ]
-      ],
+      "entry": { "membership": "Senior" },
+      "players": { "tom": "steady", "pierce": "poor" },
+      "groups": [["tom", "pierce"]],
       "certify": true,
       "statuses": {
-        "tom": "Wednesday Seniors. A true test of character, knees and the contents of one's flask.",
-        "pierce": "Another day, another victory over the elderly. Not that I count Tom as elderly. He's more of a fossil."
+        "tom": "Field of two again. Pierce turned up in a buggy with heated seats, a minibar and a speaker playing Sinatra.",
+        "pierce": "Tom marked himself a 5 on 9. I'd swear it was a 6. Saul says for four hundred euro he'll swear it too."
       },
       "comments": [
-        {
-          "on": "tom",
-          "by": "sloan",
-          "text": "Tom, a flask is not a club. Please leave it in the bag."
-        },
-        {
-          "on": "pierce",
-          "by": "cj",
-          "text": "Pierce, a two-man field is a duel, not a victory. And only one of you has a pistol."
-        },
-        {
-          "on": "pierce",
-          "by": "elaine",
-          "text": "Pierce called Tom a fossil. Tom gave him one look. I've never seen a man age ten years in a second."
-        },
-        {
-          "on": "tom",
-          "by": "don",
-          "text": "Tom, I once met a man with a flask like yours. He's now a very, very happy man. And a bit dead."
-        }
+        { "on": "tom", "by": "pierce", "text": "I'm not saying Tom's a cheat. I'm saying I've rung the Golf Union and the guards." },
+        { "on": "tom", "by": "saul", "text": "Pierce, as your counsel I must point out you were asleep from the 7th to the 10th. You saw nothing. You're the worst witness I've ever had, and I've had Gob." },
+        { "on": "pierce", "by": "tom", "text": "His buggy had a minibar. Offered me a sherry on 14. I declined. He drank both and drove into the pond." },
+        { "on": "pierce", "by": "cj", "text": "Confirmed. The buggy has been recovered from the pond. The sherry has not. Pierce, the bill is in your locker, and so is a bit of pondweed." },
+        { "on": "tom", "by": "elaine", "text": "Tom, Pierce isn't old school. He's a mobile wedding reception in a retirement home." },
+        { "on": "pierce", "by": "dc", "text": "Pierce, a field of two and a buggy in the pond. Off 34. I'll be telling this one at the AGM. Bang." }
       ]
     },
     {
-      "key": "wk-1128-medal",
-      "name": "Saturday Medal",
-      "day": "2026-11-28",
+      "key": "wk-1126-medal",
+      "name": "Thursday Medal",
+      "day": "2026-11-26",
       "scoring": "strokes",
-      "players": {
-        "paddy": "good",
-        "jed": "wild",
-        "gob": "steady",
-        "don": "steady",
-        "sloan": "steady",
-        "michael": "good",
-        "elaine": "poor",
-        "tom": "steady",
-        "pierce": "steady",
-        "cj": "steady"
-      },
-      "groups": [
-        [
-          "paddy",
-          "jed",
-          "gob",
-          "don"
-        ],
-        [
-          "sloan",
-          "michael",
-          "elaine"
-        ],
-        [
-          "tom",
-          "pierce",
-          "cj"
-        ]
-      ],
+      "players": { "paddy": "good", "jed": "wild", "gob": "steady", "don": "steady", "dc": "steady", "saul": "good", "matt": "poor", "peggy": "steady", "sloan": "steady", "michael": "good", "elaine": "poor", "tom": "steady", "pierce": "steady", "cj": "steady" },
+      "groups": [["paddy", "jed", "gob", "don"], ["dc", "saul", "matt", "peggy"], ["sloan", "michael", "elaine"], ["tom", "pierce", "cj"]],
+      "set": [{ "who": "saul", "hole": 7, "gross": 1 }],
       "certify": true,
       "statuses": {
-        "paddy": "Saturday Medal. Every shot counts and I made all of them count. In my head. The card disagrees. The card is a liar.",
-        "jed": "Medal day. I carried my own bag, played the ball as it lay and counted every stroke. Don't verify that.",
-        "gob": "Told the starter I'd open with a trick shot. He asked me not to. I did it on the 2nd. We're not speaking.",
-        "don": "Medal play. Better than match play, because there's nobody to talk to. Mostly.",
-        "sloan": "Medal day, level with the field on fairways in regulation. The field is wrong.",
-        "michael": "Steady round, no dramas. My brother tried a trick shot on the 9th. I apologised to the groundstaff on his behalf.",
-        "elaine": "Played well, played badly, played with Sloan. Her stats are scary. I'm just here for the sandwich.",
-        "tom": "Medal day on a Saturday. A proper day for proper golfers, with proper manners, and not a woman in sight. Oh. Wait.",
-        "pierce": "Saturday Medal. My day. My dirt. My caddie, who is also my chauffeur.",
-        "cj": "Medal day. The bag was heavier than the Constitution. And this time I didn't carry the President's."
+        "saul": "A one. On the 7th. Witnesses available on request. Rates reasonable. Better Call Saul.",
+        "dc": "Saw Saul's ball go in the hole on 7. Also saw Saul's hand come out of the hole on 7. Bang? I don't know any more.",
+        "matt": "I saw where Saul's tee shot on 7 actually went. I've said nothing. I was paid in pints. I sell out cheap now.",
+        "peggy": "Took a half day. Watched a lawyer make a hole in one with his hand. Wrote it all down. Shorthand.",
+        "paddy": "Jed played three balls on 4. Gob hit Don on the head with one on 11. Don didn't wake up. Normal Thursday.",
+        "jed": "They say you can't take a mulligan in a medal. I took a 'mulligan of state'. Different thing. Executive privilege.",
+        "gob": "Hit Don on the head on 11. He said 'thanks'. Nicest thing anyone's ever said to me. Dad never said thanks.",
+        "don": "Took a ball to the temple on 11. Best I've felt all week. Saw colours. Saw my father. Bogeyed it beautifully.",
+        "sloan": "Elaine had a mare, Michael had a career day. Variance is beautiful. Elaine, I love you, but your swing is a bear market.",
+        "michael": "Best round I've had in a year. Nobody saw it. Everyone was at the hole-in-one inquiry on the 7th green.",
+        "elaine": "Shanked it on 3, 8 and 15. Michael was lovely about it. Sloan was mathematical about it. I want to die.",
+        "tom": "A hole in one by a solicitor. In my day the only hole a solicitor got you was the one he dug for you.",
+        "pierce": "Tom and CJ ignored me for four hours. Bonded, I think. Like a family. Like my family, actually.",
+        "cj": "Pierce called me 'sweetheart' on 2, 'darling' on 9 and 'the lady' on 15. I am counting. I am always counting."
       },
       "comments": [
-        {
-          "on": "paddy",
-          "by": "gob",
-          "text": "Paddy, the card isn't lying. You are. To yourself. Every Saturday."
-        },
-        {
-          "on": "jed",
-          "by": "cj",
-          "text": "Sir, no, you didn't carry your own bag. The bag carried itself. It has legs, and a staff of four."
-        },
-        {
-          "on": "jed",
-          "by": "jed",
-          "text": "CJ, I carried it spiritually. Which is the only valid way."
-        },
-        {
-          "on": "gob",
-          "by": "michael",
-          "text": "Gob, I'd like it on record that I didn't see it. I saw the aftermath. It involved a swan."
-        },
-        {
-          "on": "don",
-          "by": "elaine",
-          "text": "Don, a day without a bar story is a day without a golf round. Which is it?"
-        },
-        {
-          "on": "elaine",
-          "by": "sloan",
-          "text": "Elaine, I'm not scary. I'm accurate. And the sandwich was a bad call on the 12th."
-        },
-        {
-          "on": "tom",
-          "by": "cj",
-          "text": "Tom, there were three women in the field. Two were in your group. One was carrying your bag. Count again."
-        },
-        {
-          "on": "tom",
-          "by": "sloan",
-          "text": "And Tom's the only man in the field who can cancel his own tee time by turning up."
-        },
-        {
-          "on": "pierce",
-          "by": "don",
-          "text": "Pierce, a caddie who is also your chauffeur is just an employee who hates his job twice."
-        },
-        {
-          "on": "cj",
-          "by": "elizabeth",
-          "text": "CJ, which bag did the President carry, if he didn't? Is it the same bag he takes to meetings? Is it the black one?"
-        },
-        {
-          "on": "cj",
-          "by": "cj",
-          "text": "Elizabeth, I like you. I really do. Stop."
-        }
+        { "on": "saul", "by": "cj", "text": "Saul, as club secretary I'm opening an inquiry into the 7th. You will produce the ball, the tee and the hand." },
+        { "on": "saul", "by": "saul", "text": "CJ, the ball has retired to a secure location, the tee was biodegradable, and the hand has an alibi. S'all good, man." },
+        { "on": "saul", "by": "dc", "text": "Saul, your tee shot went thirty yards right into the gorse. Then you walked to the green with your hand in your pocket. I'm a golfer, Saul. Not an idiot." },
+        { "on": "saul", "by": "jed", "text": "Saul, I'd like to award you the Presidential Medal of Freedom. For the hole in one. Mostly for the sheer audacity. Also, what's your number?" },
+        { "on": "saul", "by": "paddy", "text": "Twenty-two years a pro, four aces. Saul had one walking. Unbelievable stuff. I mean that literally. I do not believe it." },
+        { "on": "saul", "by": "pierce", "text": "I paid Saul four hundred euro to witness it. Best money I've spent since my third divorce." },
+        { "on": "saul", "by": "michael", "text": "Pierce, you paid a man to witness a crime you weren't at. That's not a witness. That's an accessory." },
+        { "on": "matt", "by": "dc", "text": "Matt, you took a pint off Saul to say nothing. You've never been bought cheaper. At least hold out for a driver that works." },
+        { "on": "matt", "by": "matt", "text": "DC, a working driver is exactly what I asked him for. He gave me a pint and a business card." },
+        { "on": "peggy", "by": "don", "text": "Peggy, a half day on a Thursday? Who signed that off?" },
+        { "on": "peggy", "by": "peggy", "text": "Don, I did. I'm your boss now. It was in the email. The one you didn't read because you were at a 'lunch'." },
+        { "on": "don", "by": "gob", "text": "Don, sorry about your head." },
+        { "on": "don", "by": "don", "text": "Gob, it's the best idea anyone's put in my head in years." },
+        { "on": "cj", "by": "pierce", "text": "CJ, I call all women sweetheart. It's a compliment. You should take it as one." },
+        { "on": "cj", "by": "peggy", "text": "Pierce, CJ's tally is on my desk: sweetheart 1, darling 1, 'the lady' 1, 'love' 2. The next one's a written warning. The one after that is Sloan with a spreadsheet." },
+        { "on": "cj", "by": "cj", "text": "Pierce, I'll take it as evidence." },
+        { "on": "tom", "by": "sloan", "text": "Tom, in your day a solicitor dug you a hole and you climbed in with a pipe and a grievance. Saul's ace is fake, but at least it's fun." },
+        { "on": "elaine", "by": "michael", "text": "Elaine, for what it's worth, the shank on 15 was the best shank I've ever seen. Through a fence, off a car. Saul gave the driver his card before it stopped rolling." }
       ]
     }
   ],
   "casual": [
-    {
-      "day": "2026-11-26",
-      "time": "10:30",
-      "who": [
-        "don",
-        "michael"
-      ]
-    },
-    {
-      "day": "2026-11-27",
-      "time": "12:00",
-      "who": [
-        "jed",
-        "cj",
-        "elizabeth"
-      ]
-    },
-    {
-      "day": "2026-11-29",
-      "time": "09:30",
-      "who": [
-        "paddy",
-        "sloan",
-        "elaine"
-      ]
-    }
+    { "day": "2026-11-27", "time": "10:30", "who": ["dc", "matt", "michael"] },
+    { "day": "2026-11-27", "time": "12:00", "who": ["jed", "cj", "saul"] },
+    { "day": "2026-11-29", "time": "09:30", "who": ["paddy", "sloan", "elaine", "peggy"] }
   ],
   "friends": [
-    [
-      "jed",
-      "cj"
-    ],
-    [
-      "jed",
-      "elizabeth"
-    ],
-    [
-      "cj",
-      "sloan"
-    ],
-    [
-      "cj",
-      "elizabeth"
-    ],
-    [
-      "sloan",
-      "elaine"
-    ],
-    [
-      "elaine",
-      "don"
-    ],
-    [
-      "don",
-      "paddy"
-    ],
-    [
-      "paddy",
-      "michael"
-    ],
-    [
-      "michael",
-      "gob"
-    ],
-    [
-      "gob",
-      "pierce"
-    ],
-    [
-      "pierce",
-      "tom"
-    ],
-    [
-      "tom",
-      "paddy"
-    ],
-    [
-      "sloan",
-      "michael"
-    ],
-    [
-      "don",
-      "jed"
-    ],
-    [
-      "jed",
-      "paddy"
-    ],
-    [
-      "pierce",
-      "michael"
-    ],
-    [
-      "elaine",
-      "tom"
-    ]
+    ["jed", "cj"], ["cj", "sloan"], ["cj", "peggy"], ["sloan", "elaine"], ["elaine", "don"], ["don", "paddy"], ["don", "peggy"],
+    ["paddy", "michael"], ["michael", "gob"], ["gob", "pierce"], ["pierce", "tom"], ["tom", "paddy"], ["sloan", "michael"],
+    ["don", "jed"], ["jed", "paddy"], ["pierce", "michael"], ["elaine", "tom"], ["peggy", "elaine"], ["peggy", "sloan"],
+    ["saul", "gob"], ["saul", "jed"], ["saul", "pierce"], ["saul", "don"], ["dc", "matt"], ["dc", "paddy"], ["dc", "saul"],
+    ["dc", "jed"], ["dc", "michael"], ["matt", "michael"], ["matt", "sloan"], ["matt", "gob"], ["sloan", "tom"], ["elaine", "matt"]
   ],
   "groups": [
-    {
-      "key": "grp-westwing",
-      "name": "The West Wing",
-      "by": "jed",
-      "members": [
-        "cj",
-        "elizabeth",
-        "don",
-        "paddy"
-      ]
-    },
-    {
-      "key": "grp-sunday",
-      "name": "Sunday morning",
-      "by": "elaine",
-      "members": [
-        "sloan",
-        "don",
-        "tom"
-      ]
-    },
-    {
-      "key": "grp-bar",
-      "name": "The 19th",
-      "by": "pierce",
-      "members": [
-        "gob",
-        "tom",
-        "michael"
-      ]
-    }
+    { "key": "grp-westwing", "name": "The West Wing", "by": "jed", "members": ["cj", "don", "paddy", "saul", "dc"] },
+    { "key": "grp-sunday", "name": "Sunday morning", "by": "elaine", "members": ["sloan", "don", "tom", "peggy"] },
+    { "key": "grp-bar", "name": "The 19th", "by": "pierce", "members": ["gob", "tom", "michael", "saul"] },
+    { "key": "grp-bang", "name": "The Bang Club", "by": "dc", "members": ["matt", "paddy", "saul", "michael"] },
+    { "key": "grp-driver", "name": "Matt's Driver Support Group", "by": "sloan", "members": ["matt", "michael", "peggy", "elaine"] },
+    { "key": "grp-locker", "name": "Ladies' Locker Room", "by": "peggy", "members": ["cj", "elaine", "sloan"] }
   ],
   "posts": [
     {
@@ -504,24 +181,14 @@
       "day": "2026-11-23",
       "time": "09:30",
       "title": "Course update",
-      "text": "Greens on the 4th, 9th and 16th were hollow-tined this morning. Temporary greens in play on all three until Friday.\n\nWinter rules from today: preferred lies through the green, six inches. Six inches, not six feet. You know who you are.",
+      "text": "Greens on the 4th, 9th and 16th were hollow-tined this morning. Temporary greens in play on all three until Friday.\n\nWinter rules from today: preferred lies through the green, six inches. Six inches. Not six feet, not 'a club-length or so', and not whatever Saul tells you the 'common law' position is. You know who you are.",
       "comments": [
-        {
-          "by": "jed",
-          "text": "I object to the timing of this notice and I'd like it entered into the record."
-        },
-        {
-          "by": "cj",
-          "text": "Noted, Mr President. Six inches."
-        },
-        {
-          "by": "pierce",
-          "text": "Six inches is plenty for some of us. Not for Paddy, apparently, he's always asking for more."
-        },
-        {
-          "by": "elaine",
-          "text": "Pierce, nobody asked. Nobody ever asks. That's sort of your whole thing."
-        }
+        { "by": "jed", "text": "Six inches measured how, CJ? In my experience six inches is a matter of perspective." },
+        { "by": "cj", "text": "Sir, it is not. Nobody's six inches is a matter of perspective. Get a tape." },
+        { "by": "don", "text": "CJ, I've never had a complaint about six inches." },
+        { "by": "peggy", "text": "Don, you've never stayed long enough to hear one." },
+        { "by": "saul", "text": "For the record, I advise all clients that 'six inches' is a rough guide and the burden of proof sits with the club." },
+        { "by": "dc", "text": "It's six inches. I have a laser rangefinder and no social life. I'll be checking. Bang." }
       ]
     },
     {
@@ -530,169 +197,128 @@
       "day": "2026-11-25",
       "time": "18:00",
       "title": "Christmas dinner",
-      "text": "The members' Christmas dinner is Saturday 19 December, 7:30 pm in the clubhouse. €45 a head, three courses, and a band that knows four songs.\n\nNames to the office by Friday 11 December. Partners welcome. Pierce, the band has been told.",
+      "text": "The members' Christmas dinner is Saturday 19 December, 7:30 pm in the clubhouse. €45 a head, three courses, a band that knows four songs and a raffle Pierce has already tried to buy outright.\n\nNames to the office by Friday 11 December. Partners welcome. One each, Don. Pierce, the band has been told. Gob, no doves.",
       "comments": [
-        {
-          "by": "don",
-          "text": "Open bar?"
-        },
-        {
-          "by": "cj",
-          "text": "Cash bar, Don."
-        },
-        {
-          "by": "don",
-          "text": "Then I'll be bringing cash. A lot of it."
-        },
-        {
-          "by": "tom",
-          "text": "In my day the Christmas dinner was men only and nobody had to dance."
-        },
-        {
-          "by": "sloan",
-          "text": "In your day, Tom, the dinner was gruel and the band was a goat. Progress."
-        }
+        { "by": "pierce", "text": "Put me down for a table of ten. Myself and nine associates." },
+        { "by": "elaine", "text": "Pierce, your associates are your accountant, your accountant's wife and eight cardboard cutouts of your father." },
+        { "by": "gob", "text": "No doves? CJ, it's Christmas. Where else are the doves supposed to go?" },
+        { "by": "michael", "text": "Gob, last year the doves went into the soup. Then into the band. Then into the Lady Captain's hair." },
+        { "by": "don", "text": "One partner each, CJ? That's not a dinner, that's a hostage situation." },
+        { "by": "peggy", "text": "I'll be at the far end, Don. With a fire extinguisher, a notepad and your wife's number." }
+      ]
+    },
+    {
+      "key": "wk-1126-dress",
+      "by": "cj",
+      "day": "2026-11-26",
+      "time": "08:45",
+      "title": "A word about dress",
+      "text": "Following complaints: collared shirts on the course, and trousers on in the bar at all times. All times. Including 'for a bet'.\n\nThe committee also asks whoever left the inflatable woman in Pierce's buggy on Saturday to come and collect her. It is not funny. It is a little funny. Collect her.",
+      "comments": [
+        { "by": "gob", "text": "She's not a prank, she's an illusion. Her name's Bernadette and she's very talented." },
+        { "by": "pierce", "text": "Leave her. She's the best company I've had in that buggy in years. She laughs at nothing, but she never leaves early." },
+        { "by": "elaine", "text": "Pierce, she's also the only woman who's ever sat at your table voluntarily. And she's full of air. Like your jokes." },
+        { "by": "saul", "text": "Possession is nine-tenths of the law, Pierce. She's yours. Put her on the insurance. Name me as beneficiary." },
+        { "by": "tom", "text": "In my day a man kept that sort of thing in a shed." },
+        { "by": "sloan", "text": "Tom, in your day a man kept his WIFE in a shed. We've moved on. Bernadette's on the Christmas dinner list now. Plus one." },
+        { "by": "matt", "text": "To whoever did the trousers 'for a bet': I want my fifty back." }
       ]
     }
   ],
+  "events": [
+    { "key": "wk-1123-hollow", "title": "Greens hollow-tined: temporary greens on 4, 9 and 16", "type": "COURSE", "day": "2026-11-23", "endsOn": "2026-11-27", "notes": "Temporary greens in play. Preferred lies through the green, six inches." },
+    { "key": "wk-1123-xmas", "title": "Members' Christmas dinner", "type": "SOCIAL", "day": "2026-12-19", "start": "19:30", "end": "23:59", "place": "Clubhouse", "notes": "€45 a head, three courses, a band that knows four songs. Names to the office by Friday 11 December. One partner each. No doves." },
+    { "key": "wk-1123-agm", "title": "AGM", "type": "BUSINESS", "day": "2026-12-10", "start": "20:00", "end": "22:00", "place": "Clubhouse", "notes": "Agenda: accounts, the new irrigation, subscriptions 2027, and item 4 (Pierce)." },
+    { "key": "wk-1123-committee", "title": "Committee meeting: the 7th green inquiry", "type": "BUSINESS", "day": "2026-12-01", "start": "19:00", "end": "20:30", "place": "Committee room", "office": true, "notes": "Saul's ace on the 7th. Ball, tee and hand to be produced. DC to give evidence." },
+    { "key": "wk-1123-society", "title": "Sterling Cooper society outing", "type": "GOLF", "day": "2026-12-04", "start": "11:00", "end": "13:00", "blocksSheet": true, "notes": "Don's agency has the tee sheet from 11 to 1. Peggy organised it. Don is 'attending'." }
+  ],
   "own": [
-    {
-      "key": "wk-1123-elizabeth",
-      "by": "elizabeth",
-      "day": "2026-11-23",
-      "time": "20:00",
-      "text": "Lovely day at the Mixed! Jed, CJ, what time does everybody usually leave the clubhouse on weeknights? Just for car-sharing, of course.",
+    { "key": "wk-1123-peggy", "by": "peggy", "day": "2026-11-23", "time": "20:30", "group": "grp-locker",
+      "text": "Pierce asked me in the bar tonight if I was 'here with someone'. I'm here with a 16 handicap, a full sub and a typed list of everything he's said to a woman since August. It runs to nine pages.",
       "comments": [
-        {
-          "by": "cj",
-          "text": "Nice try."
-        },
-        {
-          "by": "jed",
-          "text": "About ten past ten. The side door sticks, you have to really lean on it."
-        },
-        {
-          "by": "cj",
-          "text": "Sir."
-        }
-      ],
-      "group": "grp-westwing"
-    },
-    {
-      "key": "wk-1124-jed",
-      "by": "jed",
-      "day": "2026-11-24",
-      "time": "21:00",
+        { "by": "cj", "text": "Send it to me. I'll get it into the minutes of the AGM. Item 4: Pierce." },
+        { "by": "elaine", "text": "Nine pages! Get OUT. Single-spaced?" },
+        { "by": "peggy", "text": "Single-spaced. With an index. And a glossary for 'sweetheart'." },
+        { "by": "sloan", "text": "I can chart it. There's a clear spike every time he loses on the horses." }
+      ] },
+    { "key": "wk-1124-jed", "by": "jed", "day": "2026-11-24", "time": "21:00", "group": "grp-westwing",
       "text": "Range session tonight. Hit 200 balls. Kept 40 of them. The other 160 were provisionals.",
       "comments": [
-        {
-          "by": "cj",
-          "text": "There is no such thing as a provisional on a range."
-        },
-        {
-          "by": "jed",
-          "text": "There is in my administration."
-        },
-        {
-          "by": "paddy",
-          "text": "Your takeaway is shut and you're coming over the top. I watched from the car park. Range, Thursday, 6 o'clock. Bring a bucket."
-        }
-      ],
-      "group": "grp-westwing"
-    },
-    {
-      "key": "wk-1125-elaine",
-      "by": "elaine",
-      "day": "2026-11-25",
-      "time": "12:30",
+        { "by": "cj", "text": "Sir, you cannot hit a provisional on a range." },
+        { "by": "jed", "text": "CJ, the range is a state of mind." },
+        { "by": "saul", "text": "Legally, a provisional is whatever the man holding the pencil says it is. I've had that upheld twice. Once in a bowling alley." },
+        { "by": "dc", "text": "Jed, I was in the car park. Twenty-three of the forty were off a tee you'd stuck in a sponsor's umbrella. Bang." }
+      ] },
+    { "key": "wk-1124-dc", "by": "dc", "day": "2026-11-24", "time": "22:15", "group": "grp-bang",
+      "text": "Matt's last 20 drives, from memory: 7 left, 6 right, 4 short, 2 in play, 1 into the pond behind the 3rd tee. Behind it, lads. Behind. We need to talk about this as a group.",
+      "comments": [
+        { "by": "matt", "text": "I'm not taking part in an intervention organised by a man who remembers my pond." },
+        { "by": "paddy", "text": "Closed face at the top and an early release. I've been saying it since June. Nobody listens to the pro." },
+        { "by": "saul", "text": "Matt, I represent drivers in exactly this situation. The driver's not guilty. Your arms are guilty." },
+        { "by": "michael", "text": "Matt, for what it's worth, you still putt like a god. A god who has to chip out sideways first." }
+      ] },
+    { "key": "wk-1125-elaine", "by": "elaine", "day": "2026-11-25", "time": "12:30", "group": "grp-sunday",
       "text": "New putter. Cost more than my rent. Putts exactly like the old one, but I look so much better missing.",
       "comments": [
-        {
-          "by": "don",
-          "text": "Looking good while missing. I built a career on it."
-        },
-        {
-          "by": "sloan",
-          "text": "You missed 9 putts inside six feet on Monday. The putter is a sunk cost. So were the putts."
-        }
-      ],
-      "group": "grp-sunday"
-    },
-    {
-      "key": "wk-1126-pierce",
-      "by": "pierce",
-      "day": "2026-11-26",
-      "time": "22:40",
+        { "by": "sloan", "text": "Cost per putt holed so far: €212. Down from infinity. Progress." },
+        { "by": "tom", "text": "In my day a putter was a bit of iron and a prayer." },
+        { "by": "don", "text": "Tom, in your day the prayer was the only thing that went in." }
+      ] },
+    { "key": "wk-1125-sloan", "by": "sloan", "day": "2026-11-25", "time": "19:30", "group": "grp-driver",
+      "text": "Matt's Driver Support Group, week one. Agenda: denial, anger, bargaining, 3-wood. Snacks provided. Matt, bring the driver. We're burying it.",
+      "comments": [
+        { "by": "matt", "text": "I'm not burying it. It's my driver. It's going through a phase. A seven-year phase." },
+        { "by": "michael", "text": "Matt, I spent a decade in denial about Gob. It doesn't get better. You just get a 3-wood." },
+        { "by": "peggy", "text": "I'll write the eulogy. 'It went left, as it lived.'" },
+        { "by": "elaine", "text": "Can we bury Gob too?" }
+      ] },
+    { "key": "wk-1126-pierce", "by": "pierce", "day": "2026-11-26", "time": "22:40", "group": "grp-bar",
       "text": "Bought the whole bar a round tonight. Nobody stayed for the second one. Their loss. More Cointreau for Pierce.",
       "comments": [
-        {
-          "by": "michael",
-          "text": "Pierce, you bought the round at 10:55. The bar shuts at 11."
-        },
-        {
-          "by": "gob",
-          "text": "Pierce, buddy, I stayed. I was under the table, but I stayed."
-        }
-      ],
-      "group": "grp-bar"
-    },
-    {
-      "key": "wk-1127-gob",
-      "by": "gob",
-      "day": "2026-11-27",
-      "time": "17:00",
+        { "by": "gob", "text": "Pierce, you bought a round of Cointreau. Nobody drinks Cointreau. The bar was trying to get rid of it. You're the only customer it's ever had." },
+        { "by": "tom", "text": "In my day a man bought a round of stout and nobody spoke till Easter." },
+        { "by": "saul", "text": "Tom, in your day the stout was fourpence and so was the wages. Pierce, buy them something legal and they'll stay. Tequila's legal. Mostly." },
+        { "by": "michael", "text": "Pierce, I stayed. You told me about your father for two hours. Next time I'm having the Cointreau intravenously." }
+      ] },
+    { "key": "wk-1126-saul", "by": "saul", "day": "2026-11-26", "time": "21:00", "group": "grp-westwing",
+      "text": "Free legal advice for members this weekend: if your ball's in the gorse and nobody saw it go in, it didn't. Ask for me at the bar. First consult's a pint. A large one.",
+      "comments": [
+        { "by": "cj", "text": "Saul, I'm the club secretary. You cannot advertise in a members' group." },
+        { "by": "saul", "text": "CJ, it's not advertising, it's community outreach. Also, are you currently represented?" },
+        { "by": "jed", "text": "I'd like to retain your services regarding the President's Prize inquiry." },
+        { "by": "dc", "text": "Saul, you'd be cross-examining me. I was there. I remember the ball. I remember the number on it. Bang." }
+      ] },
+    { "key": "wk-1127-gob", "by": "gob", "day": "2026-11-27", "time": "17:00", "group": "grp-bar",
       "text": "Working on a new trick shot: the reverse chip off a champagne flute. Glass budget for the week: gone. Ego: rock hard and intact.",
       "comments": [
-        {
-          "by": "michael",
-          "text": "I've been invoiced for the glasses. All of them. And the flute was the bar's."
-        },
-        {
-          "by": "gob",
-          "text": "Ignore the invoice. That's how they get you, Michael."
-        }
-      ],
-      "group": "grp-bar"
-    },
-    {
-      "key": "wk-1129-tom",
-      "by": "tom",
-      "day": "2026-11-29",
-      "time": "10:00",
+        { "by": "michael", "text": "Gob, 'rock hard' is not the phrase. Not in a group with Pierce in it." },
+        { "by": "pierce", "text": "Gob, I'll fund the glasses if you teach me. My father always said I lacked flair." },
+        { "by": "saul", "text": "Pierce, your father said a lot of things. Most of them in a deposition. Gob, he'll pay double. Take the money and run." }
+      ] },
+    { "key": "wk-1127-matt", "by": "matt", "day": "2026-11-27", "time": "19:45", "group": "grp-bang",
+      "text": "Hit driver on the range for an hour. Found the middle twice. Both times I had my eyes closed. Thinking of playing blindfolded.",
+      "comments": [
+        { "by": "dc", "text": "Matt, blindfolded you'd still find the left trees. You've GPS for them. Built in. Bang." },
+        { "by": "paddy", "text": "Close your eyes, feel the clubhead. It's not stupid. Actually it is stupid. But try it." },
+        { "by": "michael", "text": "Blindfolded worked for Gob for years. Mostly at children's parties." }
+      ] },
+    { "key": "wk-1129-tom", "by": "tom", "day": "2026-11-29", "time": "10:00", "group": "grp-sunday",
       "text": "Watched a lady drive the 1st green this morning. The course is too short. I'll be writing to the committee.",
       "comments": [
-        {
-          "by": "sloan",
-          "text": "The course is fine, Tom. The lady is just better than you."
-        },
-        {
-          "by": "elaine",
-          "text": "Write to the committee. Use crayon, it's what they read."
-        }
-      ],
-      "group": "grp-sunday"
-    }
+        { "by": "elaine", "text": "Tom, it was Sloan. The course isn't too short. You're too short. And too old. And too wrong." },
+        { "by": "sloan", "text": "Downwind, a bit of luck, a lot of talent. The committee's been informed, Tom. They've asked for a photo for the noticeboard." },
+        { "by": "peggy", "text": "Tom, I'm on the committee now. Your letter has been received and filed under B. For bin." }
+      ] }
   ],
   "results": [
     {
       "key": "wk-1123-matchplay-talk",
       "comments": [
-        {
-          "by": "paddy",
-          "text": "Watched the back nine of that one. Somebody needs to stop taking the club back so far inside. I won't name names. I'll be at the range Thursday if anyone wants to find out who."
-        },
-        {
-          "by": "don",
-          "text": "Match play. Three hours of two grown men pretending they don't care. Best theatre in the county."
-        },
-        {
-          "by": "pierce",
-          "text": "I'd have won that. I'd have won it in a canter. I wasn't entered, but I'd have won it."
-        },
-        {
-          "by": "sloan",
-          "text": "Pierce, your odds of winning a match you weren't in are, technically, better than if you'd been in it."
-        }
+        { "by": "dc", "text": "Watched the back nine of that. Seven fairways, two three-putts and one shank on 14 I'll take to my grave. Great match. Bang." },
+        { "by": "paddy", "text": "Somebody in that match needs to stop taking the club back so far inside. I won't name names. I'll be at the range Thursday if they want to find out who." },
+        { "by": "pierce", "text": "I'd have won that. In a canter. I wasn't entered, but I'd have won it." },
+        { "by": "sloan", "text": "Pierce, your odds of winning a match you weren't in are, technically, better than if you'd been in it." },
+        { "by": "saul", "text": "Whoever lost: you have rights. You have options. You have my number. It's on the back of your scorecard. I put it there on the 9th." }
       ]
     }
   ]

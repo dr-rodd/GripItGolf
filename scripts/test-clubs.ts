@@ -903,7 +903,8 @@ function wiringTests() {
   }
   ok(!/clubAdminIds/.test(read('lib/membership.ts')), 'the membership rules are unchanged: a club admin is an owner, OR-ed in')
   const code = (f: string) => read(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')
-  const askers = files.filter(f => /['"`]\/api\/club['"`]/.test(code(f)))
+  // The test club's seed calls the route in-process on the server, as the characters (D364) — not a browser.
+  const askers = files.filter(f => !f.startsWith('app/admin/test-club/') && /['"`]\/api\/club['"`]/.test(code(f)))
   eq(askers.sort(), ['lib/accountClient.ts'], 'one browser file asks /api/club')
   const eventCard = read('app/components/ClubEventCard.tsx')
   ok(!/@\/lib\/accountClient/.test(eventCard), 'the event’s club card talks through entryClient, like every event page')

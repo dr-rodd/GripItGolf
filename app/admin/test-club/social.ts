@@ -9,8 +9,9 @@
 
 import type { createAdminClient } from '@/lib/supabase-admin'
 import { irishInstant } from '@/lib/irishTime'
-import { testEmail, type Character, type WeekGroup, type WeekOwn, type WeekPost, type WeekResult, type WeekTalk } from '@/lib/testClub'
+import { eventDraft, eventRef, testEmail, type Character, type WeekEvent, type WeekGroup, type WeekOwn, type WeekPost, type WeekResult, type WeekTalk } from '@/lib/testClub'
 import { POST as feedRoute } from '@/app/api/feed/route'
+import { POST as clubRoute } from '@/app/api/club/route'
 import { callAs, characterToken } from './characterCalls'
 import { notAfterNow, rebump, stampItems } from './stamp'
 
@@ -178,4 +179,20 @@ export async function talkOnResult(o: Ctx, x: WeekResult): Promise<{ posted: num
   const label = x.winner ? `${nameOf(o, x.winner)}’s result` : 'The latest match play result'
   if (!item) return { posted: 0, lines: [`${label}: none here yet — nothing to talk under.`] }
   return talkUnder(o, item.id, x.comments, item.created_at, label)
+}
+
+/**
+ * One of the club's own events on its calendar (D364), made — or brought up
+ * to date — by the office character through the Clubhouse's own action
+ * (`event.save`), found again by its Ref so loading twice makes one.
+ */
+export async function putEvent(o: Ctx, e: WeekEvent): Promise<{ posted: number; lines: string[] }> {
+  const office = o.cast.find(c => c.clubhouse)
+  if (!office) return { posted: 0, lines: [`${e.title}: no character has Clubhouse to put it on the calendar.`] }
+  const { data: there } = await o.db.from('club_events').select('id').eq('club_id', o.club.id).eq('ref', eventRef(e.key)).limit(1)
+  const id = ((there ?? []) as { id: string }[])[0]?.id
+  const token = await characterToken(testEmail(office.username, o.club.slug))
+  const r = await callAs(clubRoute, '/api/club', token, { action: 'event.save', clubId: o.club.id, ...(id ? { id } : {}), event: eventDraft(e) })
+  if (r.status !== 200) return { posted: 0, lines: [`${e.title}: not on the calendar — ${String(r.body.error ?? r.status)}`] }
+  return { posted: 1, lines: [] }
 }

@@ -6,7 +6,9 @@
 // Each key is the file's name without .json: the Monday the week starts on.
 
 import w20261123 from './2026-11-23.json'
+import w20261130 from './2026-11-30.json'
 
 export const WEEKS: Record<string, unknown> = {
   '2026-11-23': w20261123,
+  '2026-11-30': w20261130,
 }
