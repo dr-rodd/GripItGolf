@@ -1,0 +1,20 @@
+{
+  "mcpServers": {
+    "playwright": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@playwright/mcp@0.0.87",
+        "--headless",
+        "--isolated",
+        "--no-sandbox",
+        "--executable-path",
+        "${PLAYWRIGHT_CHROMIUM:-/opt/pw-browsers/chromium}",
+        "--output-dir",
+        ".claude/ux-review"
+      ],
+      "env": {}
+    }
+  }
+}

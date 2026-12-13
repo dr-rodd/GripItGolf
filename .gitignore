@@ -45,3 +45,6 @@ supabase/.temp/
 
 # Agent worktrees made by Claude Code sessions
 .claude/worktrees/
+
+# ux-reviewer screenshots (Playwright MCP output)
+/.claude/ux-review/

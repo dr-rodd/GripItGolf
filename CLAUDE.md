@@ -614,6 +614,7 @@ know before touching a screen:
 - **Every hook before any early return** — `test:hooks` (D291) runs React's rules-of-hooks lint over `app` and `lib`; a hook after a `return null` made every tap between a page with the club footer and one without flash "Could not load this page".
 - When changing a function's signature, grep every call site by function name (not by argument variable names) and check each by hand.
 - Scale verification effort to the change's risk — table in `docs/testing-and-data.md`. `npm test`, typecheck and build are the floor for everything.
+- After any UI change, invoke the ux-reviewer agent on the affected routes before reporting done.
 - Keep this file current — a decision made but not written here causes inconsistency across sessions.
 
 ## Pushing straight to production
