@@ -155,6 +155,17 @@ export function rememberWhyOut(where: string, why: string) {
   try { window.sessionStorage.setItem(WHY_KEY, `${where}: ${why}${log ? ` [${log}]` : ''}`.slice(0, 900)) } catch { /* unavailable */ }
 }
 
+/** Where somebody sent to sign in was going, from what `rememberWhyOut` kept — "the Clubhouse". */
+export function sentBackPlace(why: string): string {
+  const where = why.split(':')[0].replace(/ door$/, '').trim()
+  return where || 'that page'
+}
+
+/** The same, as a sentence for behind "Why?" — a diagnostic, kept whole but starting with a capital. */
+export function sentBackDetail(why: string): string {
+  return why.charAt(0).toUpperCase() + why.slice(1)
+}
+
 /** The reason somebody was last sent to sign in — once. */
 export function takeWhyOut(): string | null {
   try {

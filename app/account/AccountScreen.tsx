@@ -14,7 +14,7 @@ import {
 } from '@/lib/account'
 import {
   accountStatus, checkUsername, confirmCode, deleteAccount, forgetPending, passwordOwed, readAccount, readPending,
-  saveUsername, savePassword, sendCode, sendForgotCode, signIn, signOutAccount, takeWhyOut, watchAccount,
+  saveUsername, savePassword, sendCode, sendForgotCode, sentBackDetail, sentBackPlace, signIn, signOutAccount, takeWhyOut, watchAccount,
   type Pending, type UsernameCheck,
 } from '@/lib/accountClient'
 
@@ -309,7 +309,17 @@ export default function AccountScreen() {
               Forgot password?
             </button>
             {errorLine}
-            {sentBack && <p className="t-cap text-ink/80 mt-2 break-words">You were sent back here from {sentBack}.</p>}
+            {sentBack && (
+              // One calm line; what this phone held stays behind "Why?" — a
+              // phone has no console, and the detail is what tells a
+              // sign-in bounce apart (Ross, 17 Nov 2026).
+              <details className="mt-1">
+                <summary className="block py-3.5 t-cap text-ink/80 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+                  Sign in to open {sentBackPlace(sentBack)}. <span className="text-accent-deep underline">Why?</span>
+                </summary>
+                <p className="t-cap text-ink/65 break-words">{sentBackDetail(sentBack)}</p>
+              </details>
+            )}
             <button type="submit" disabled={busy || !identifier.trim() || !password} className={`${buttonClass('primary')} mt-6`}>
               {busy ? 'Signing in…' : 'Sign in'}
             </button>
