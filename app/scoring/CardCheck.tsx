@@ -7,14 +7,14 @@
 // them unnecessary.
 //
 // The flow is deliberately one-way: photograph → what disagrees → yes or no.
-// Nothing is written until "Use the photo's card" is tapped, and taking
+// Nothing is written until "Use the photo" is tapped, and taking
 // another photo replaces the pending reading outright — the most recent
 // photo always wins.
 
 import React, { useRef, useState } from "react"
 import type { CardDiff, NewCard, TeeColourFill } from "@/lib/cardCheck"
 import { UNIT_WORD, type DistanceUnit, type ReadDistances } from "@/lib/distances"
-import { Segmented, buttonClass, cardClass } from "@/app/components/ui"
+import { ChoiceChips, buttonClass, cardClass } from "@/app/components/ui"
 import { IconCamera } from "@/app/components/icons"
 import { GATE_TITLE } from "@/lib/courseCard"
 
@@ -312,11 +312,10 @@ export default function CardCheck({
     return (
       <div className="space-y-2">
         <p className="text-ink/80 text-sm">
-          The card does not say what its distances are in ({names}). Are they metres or yards?
+          Are the distances for {names} in metres or yards?
         </p>
-        <Segmented
+        <ChoiceChips
           label="What the distances are in"
-          dense
           options={[
             { value: "m", label: "Metres" },
             { value: "yd", label: "Yards" },
@@ -382,7 +381,7 @@ export default function CardCheck({
             {step.kind === "reading" ? "Reading the card…" : "Updating the card…"}
           </p>
           {step.kind === "reading" && (
-            <p className="t-cap text-ink/65 mt-0.5">This can take a couple of minutes. Keep this page open.</p>
+            <p className="t-cap text-ink/65 mt-0.5">This can take a few minutes, so keep this page open.</p>
           )}
         </div>
       </div>
@@ -569,7 +568,7 @@ export default function CardCheck({
           onClick={() => apply(diff, colours, withUnit(distances, unitAnswer))}
           className={`${buttonClass("primary", false, true)} flex-1`}
         >
-          {figures === 0 ? (distances && unitAnswer !== "skip" ? "Save the distances" : "Save the colours") : "Use the photo\u2019s card"}
+          {figures === 0 ? (distances && (unitAnswer !== "skip" || colours.length === 0) ? "Save the distances" : "Save the colours") : "Use the photo"}
         </button>
         <button
           type="button"
