@@ -25,14 +25,14 @@
 
 // ─── What Claude is asked to return ───────────────────────────
 
-/**
- * The tee colours the `holes` table has a yardage column for.
- *
- * `yardage_black` … `yardage_claret` exist and have never held a value — a
- * confirmed card is how they start to. A tee colour outside this list has no
- * column, so its yardages are reported but never written.
- */
 import { teeNameHasColour } from './teeColours'
+import { readDistances, type ReadDistances } from './distances'
+
+/**
+ * The tee names the `holes` table has an old `yardage_*` column for. A photo
+ * no longer writes them: distances go on the course, in its own unit and
+ * under its own tee names (lib/distances.ts). These are only still read.
+ */
 
 export const YARDAGE_TEES = [
   'black', 'blue', 'white', 'red', 'sandstone', 'slate', 'granite', 'claret',
@@ -54,8 +54,6 @@ export type ExtractedHole = {
   strokeIndex: number
   parLadies: number | null
   strokeIndexLadies: number | null
-  /** Keyed by tee colour, lowercased. Only colours in YARDAGE_TEES are kept. */
-  yardages: Record<string, number>
 }
 
 export type ExtractedTee = {
@@ -79,6 +77,8 @@ export type ExtractedCard = {
   courseName: string | null
   holes: ExtractedHole[]
   tees: ExtractedTee[]
+  /** Absent from a research file, null where the card prints none. */
+  distances?: ReadDistances | null
 }
 
 /**
@@ -88,7 +88,7 @@ export type ExtractedCard = {
 export const CARD_SCHEMA = {
   type: 'object',
   additionalProperties: false,
-  required: ['courseName', 'holes', 'tees'],
+  required: ['courseName', 'holes', 'tees', 'distances'],
   properties: {
     courseName: { type: ['string', 'null'] },
     holes: {
@@ -96,25 +96,13 @@ export const CARD_SCHEMA = {
       items: {
         type: 'object',
         additionalProperties: false,
-        required: ['number', 'par', 'strokeIndex', 'parLadies', 'strokeIndexLadies', 'yardages'],
+        required: ['number', 'par', 'strokeIndex', 'parLadies', 'strokeIndexLadies'],
         properties: {
           number: { type: 'integer' },
           par: { type: ['integer', 'null'] },
           strokeIndex: { type: ['integer', 'null'] },
           parLadies: { type: ['integer', 'null'] },
           strokeIndexLadies: { type: ['integer', 'null'] },
-          yardages: {
-            type: 'array',
-            items: {
-              type: 'object',
-              additionalProperties: false,
-              required: ['tee', 'yards'],
-              properties: {
-                tee: { type: 'string' },
-                yards: { type: 'integer' },
-              },
-            },
-          },
         },
       },
     },
@@ -134,6 +122,26 @@ export const CARD_SCHEMA = {
         },
       },
     },
+    distances: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['unit', 'tees'],
+      properties: {
+        unit: { type: 'string', enum: ['metres', 'yards', 'not_stated'] },
+        tees: {
+          type: 'array',
+          items: {
+            type: 'object',
+            additionalProperties: false,
+            required: ['tee', 'holes'],
+            properties: {
+              tee: { type: 'string' },
+              holes: { type: 'array', items: { type: ['integer', 'null'] } },
+            },
+          },
+        },
+      },
+    },
   },
 } as const
 
@@ -144,20 +152,20 @@ export const CARD_SCHEMA = {
  */
 export const EXTRACTION_PROMPT = `Read this golf scorecard photograph and extract its data exactly as printed.
 
-For each of the 18 holes: the men's par, the men's stroke index, the ladies par and ladies stroke index if the card prints separate ladies rows (null if it does not), and the yardage for each tee colour shown.
+For each of the 18 holes: the men's par, the men's stroke index, the ladies par and ladies stroke index if the card prints separate ladies rows (null if it does not). Then each tee, and the distances for each tee.
 
 Finding your way around the card:
 - The photo may be sideways, upside down, creased or taken at an angle. Work out which way the print runs first.
 - The holes may run across the card or down it, and the front and back nine may be on separate panels. Read both nines.
 - Stroke index may be headed "S.I.", "SI", "Index", "Stroke" or "Hcp". On many cards one nine holds the odd numbers and the other the even.
-- Distances may be printed in metres. The yardages are yards only: if the card says metres, return no yardages rather than metres under the wrong name.
 - Handwritten scores are not part of the card. Ignore them.
 
 Rules — accuracy matters more than completeness:
 - A stroke index column is always a permutation of 1 to 18. Check yours holds each number once. If one figure is hard to make out, look again: the numbers the column has not used narrow it down, and the print must agree. If the print still does not settle it, return null for that hole — never a number you did not read, because a wrong index is worse than none.
 - Ladies rows are usually printed in red or marked "Ladies". Do not copy the men's figures into the ladies fields — return null for both ladies fields on every hole if the card has no separate ladies row. Where one box prints both, such as "4/5", the men's figure comes first unless the card says otherwise. Where a ladies par is printed only on the holes that differ, use the men's par on the rest.
 - Ignore OUT, IN and TOTAL columns — holes only. Do use them to check yourself: the pars you read should add up to the printed totals.
-- Yardage tee names are the colour printed on the card (e.g. "Blue", "Red"), one entry per tee per hole. Skip a tee's yardage on a hole you cannot read.
+- Distances: one entry per tee, named exactly as that tee is named in your list of tees, with the 18 holes' figures in order from hole 1 to hole 18. Always 18 entries, null for a hole you cannot read. Give the figures as printed and never convert them. An empty list if the card prints no distances.
+- The distance unit is what the card says: "metres" (or "meters", "m") or "yards" (or "yds"). If it does not say, answer not_stated — do not guess from the size of the figures. If the card prints both, use only the one it gives more prominence.
 - For each tee box shown on the card: its colour name, whether it is a men's or ladies tee (ladies tees are usually Red or Claret and carry the ladies ratings), its total par, and its course rating and slope if printed (often in a ratings box, e.g. "CR 71.4 / Slope 125"). Null for anything not printed.
 - For each tee, colour is an approximate hex colour (#RRGGBB) for its marker, but ONLY for a tee whose name is not one of Black, Blue, White, Red, Yellow, Sandstone, Slate, Granite or Claret — those already have a colour, so return null for them. For any other tee: the colour it is printed in on the card where it is shown, otherwise what its name suggests (a rock or material by its look, an unusual colour as itself). Null if neither the card nor the name gives any idea.
 - courseName is the club or course name printed on the card, null if unreadable.`
@@ -176,48 +184,37 @@ Look at the photo again at those places, checking each figure lines up with its 
 
 // ─── Raw shapes off the wire ──────────────────────────────────
 
-type RawYardage = { tee: string; yards: number }
 type RawHole = {
   number: number
   par: number | null
   strokeIndex: number | null
   parLadies: number | null
   strokeIndexLadies: number | null
-  yardages: RawYardage[]
 }
 type RawCard = {
   courseName: string | null
   holes: RawHole[]
   tees: ExtractedTee[]
+  distances?: unknown
 }
 
 /**
- * The wire shape folded into the working one: holes sorted, yardages keyed by
- * lowercased colour, colours without a column dropped. Throws on nothing —
+ * The wire shape folded into the working one: holes sorted, distances
+ * keyed by tee. Throws on nothing —
  * an unusable card comes back from `validateCard`, in words.
  */
 export function normalizeCard(raw: RawCard): ExtractedCard {
   const holes = [...(raw.holes ?? [])]
     .sort((a, b) => a.number - b.number)
-    .map(h => {
-      const yardages: Record<string, number> = {}
-      for (const y of h.yardages ?? []) {
-        const key = String(y.tee ?? '').trim().toLowerCase()
-        if ((YARDAGE_TEES as readonly string[]).includes(key) && Number.isFinite(y.yards)) {
-          yardages[key] = y.yards
-        }
-      }
-      return {
-        number: h.number,
-        // Nulls survive here so `validateCard` can name them; the types say
-        // number because everything past validation is one.
-        par: h.par as number,
-        strokeIndex: h.strokeIndex as number,
-        parLadies: h.parLadies ?? null,
-        strokeIndexLadies: h.strokeIndexLadies ?? null,
-        yardages,
-      }
-    })
+    .map(h => ({
+      number: h.number,
+      // Nulls survive here so `validateCard` can name them; the types say
+      // number because everything past validation is one.
+      par: h.par as number,
+      strokeIndex: h.strokeIndex as number,
+      parLadies: h.parLadies ?? null,
+      strokeIndexLadies: h.strokeIndexLadies ?? null,
+    }))
   return {
     courseName: raw.courseName ?? null,
     holes,
@@ -230,6 +227,7 @@ export function normalizeCard(raw: RawCard): ExtractedCard {
       // A name the styles already colour is never given one by the photo.
       colour: teeNameHasColour(t.name) ? null : teeColourOf(t.colour),
     })),
+    distances: readDistances(raw.distances),
   }
 }
 
@@ -293,14 +291,6 @@ export function validateCard(card: ExtractedCard): string[] {
     problems.push('The ladies stroke indices do not make a full set of 1 to 18.')
   }
 
-  for (const h of holes) {
-    for (const [tee, yards] of Object.entries(h.yardages)) {
-      if (!Number.isInteger(yards) || yards < 60 || yards > 700) {
-        problems.push(`The ${tee} yardage on hole ${h.number} reads ${yards}, which cannot be right.`)
-      }
-    }
-  }
-
   for (const t of card.tees) {
     if (t.par != null && (t.par < 60 || t.par > 80)) {
       problems.push(`The ${t.name} tee's par reads ${t.par}, which cannot be right.`)
@@ -341,7 +331,7 @@ export type HoleChange = {
   holeNumber: number
   /** The column on `holes` this writes to. */
   column: string
-  /** What the change is called on screen — "Par", "Ladies SI", "Blue yards". */
+  /** What the change is called on screen — "Par", "Ladies SI". */
   label: string
   from: number | null
   to: number
@@ -367,8 +357,6 @@ export type CardDiff = {
 
 export const diffIsEmpty = (d: CardDiff) =>
   d.holeChanges.length === 0 && d.teeChanges.length === 0
-
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
 /**
  * Every stored number the photo disagrees with.
@@ -410,15 +398,6 @@ export function diffCard(
     }
     if (hasLadiesSI && h.strokeIndexLadies !== (stored.stroke_index_ladies ?? null)) {
       holeChanges.push({ holeNumber: h.number, column: 'stroke_index_ladies', label: 'Ladies SI', from: stored.stroke_index_ladies ?? null, to: h.strokeIndexLadies! })
-    }
-    for (const tee of YARDAGE_TEES) {
-      const read = h.yardages[tee]
-      if (read == null) continue
-      const col = `yardage_${tee}` as const
-      const held = (stored[col] ?? null) as number | null
-      if (read !== held) {
-        holeChanges.push({ holeNumber: h.number, column: col, label: `${cap(tee)} yards`, from: held, to: read })
-      }
     }
   }
 
@@ -523,7 +502,6 @@ const HOLE_COLUMN_RANGE: Record<string, [number, number]> = {
   stroke_index: [1, 18],
   par_ladies: [3, 6],
   stroke_index_ladies: [1, 18],
-  ...Object.fromEntries(YARDAGE_TEES.map(t => [`yardage_${t}`, [60, 700]])),
 }
 
 /**
@@ -600,20 +578,13 @@ export function newCourseRows(card: ExtractedCard): NewCard {
   const hasLadiesPar = card.holes.every(h => h.parLadies != null)
   const hasLadiesSI = card.holes.every(h => h.strokeIndexLadies != null)
 
-  const holes: NewHoleRow[] = card.holes.map(h => {
-    const row: NewHoleRow = {
-      hole_number: h.number,
-      par: h.par,
-      stroke_index: h.strokeIndex,
-      par_ladies: hasLadiesPar ? h.parLadies : null,
-      stroke_index_ladies: hasLadiesSI ? h.strokeIndexLadies : null,
-    }
-    for (const tee of YARDAGE_TEES) {
-      const yards = h.yardages[tee]
-      if (yards != null) row[`yardage_${tee}`] = yards
-    }
-    return row
-  })
+  const holes: NewHoleRow[] = card.holes.map(h => ({
+    hole_number: h.number,
+    par: h.par,
+    stroke_index: h.strokeIndex,
+    par_ladies: hasLadiesPar ? h.parLadies : null,
+    stroke_index_ladies: hasLadiesSI ? h.strokeIndexLadies : null,
+  }))
 
   const menTotal = card.holes.reduce((s, h) => s + h.par, 0)
   const ladiesTotal = hasLadiesPar

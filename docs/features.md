@@ -379,7 +379,7 @@ The forecast is cached in `weather_cache`, one row per course, honouring MET's `
 
 **The card is one set of numbers.** `lib/courseCard.ts` — two nines, par over stroke index, each nine's par at the end. A woman on a course carrying `par_ladies` and `stroke_index_ladies` reads the ladies card; everybody else, including a device that recognises nobody, reads the men's. Never both: four rows of small figures do not fit a phone. `ladies_data_verified` is not consulted — Cleanup 1 established it never reaches the calculation, and a flag that does not gate the maths should not gate the display of the same numbers.
 
-**No yardage row.** The eight `yardage_*` columns exist and have never been populated. An empty column is worse than no column.
+**No distance row.** Most courses hold no distances until a card is photographed, and an empty column is worse than no column. They show on the card inside scoring, in the course's own unit (`lib/distances.ts`).
 
 **Tee ratings are absent, not empty, where a course has none.** Three of the 26 platform courses carry no tee rows.
 

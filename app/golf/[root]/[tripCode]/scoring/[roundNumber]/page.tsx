@@ -1,4 +1,5 @@
 import { foursomesPairs } from '@/lib/partnerships'
+import { withDistances } from '@/lib/distances'
 import { intoClub } from '@/app/golf/[root]/[tripCode]/kind'
 import { fetchMemberships } from '@/lib/teamMembers'
 import { notFound, redirect } from 'next/navigation'
@@ -83,7 +84,7 @@ export default async function TripCoursePage({
   // a trip's dots are its teams', and asks for nothing more.
   const event = isEvent((trip as { kind?: unknown }).kind)
 
-  const [playersRes, holesRes, teesRes, hcpsRes, nicknamesRes, picksRes, teamsRes, teeColoursRes] = await Promise.all([
+  const [playersRes, holesRes, teesRes, hcpsRes, nicknamesRes, picksRes, teamsRes, teeColoursRes, distancesRes] = await Promise.all([
     db
       .from('players')
       .select('id, name, role, handicap, gender, is_composite, teams(name, color)')
@@ -128,7 +129,14 @@ export default async function TripCoursePage({
     // Each tee's marker colour (migration 075), on its own and fail-soft:
     // before 075 is pasted the dots fall back to the tee's name.
     db.from('tees').select('id, colour').eq('course_id', courseId),
+    // The course's distances (migration 110), the same way: before it is
+    // pasted the card shows the old yards, where a course has any.
+    db.from('courses').select('distances').eq('id', courseId).maybeSingle(),
   ])
+  const holes = withDistances(
+    (holesRes.data ?? []) as unknown as { hole_number: number }[],
+    (distancesRes.data as { distances?: unknown } | null)?.distances,
+  )
   const teeColour = new Map(((teeColoursRes.error ? null : teeColoursRes.data) ?? [])
     .map(r => [(r as { id: string }).id, (r as { colour: string | null }).colour]))
   const tees = (teesRes.data ?? []).map(t => ({ ...t, colour: teeColour.get((t as { id: string }).id) ?? null }))
@@ -170,7 +178,7 @@ export default async function TripCoursePage({
         courseId={courseId}
         players={players as any}
         rounds={(allRounds ?? []) as any}
-        holes={(holesRes.data ?? []) as any}
+        holes={holes as any}
         tees={tees as any}
         roundHandicaps={hcpsRes.data ?? []}
         backHref={competitionBack ?? `${tripHome}/scoring`}

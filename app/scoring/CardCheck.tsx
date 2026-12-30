@@ -12,8 +12,9 @@
 // photo always wins.
 
 import React, { useRef, useState } from "react"
-import type { CardDiff, HoleChange, NewCard, TeeColourFill } from "@/lib/cardCheck"
-import { buttonClass, cardClass } from "@/app/components/ui"
+import type { CardDiff, NewCard, TeeColourFill } from "@/lib/cardCheck"
+import { UNIT_WORD, type DistanceUnit, type ReadDistances } from "@/lib/distances"
+import { Segmented, buttonClass, cardClass } from "@/app/components/ui"
 import { IconCamera } from "@/app/components/icons"
 import { GATE_TITLE } from "@/lib/courseCard"
 
@@ -33,6 +34,8 @@ type CheckResponse = {
   newCard?: NewCard
   /** Stored tees with no colour, given the one the photo suggests. */
   teeColours?: TeeColourFill[]
+  /** The card's distances, where they say something new. */
+  distances?: ReadDistances | null
 }
 
 type ApplyResponse = {
@@ -41,16 +44,17 @@ type ApplyResponse = {
   holes?: unknown[] | null
   tees?: unknown[] | null
   rescored?: number
+  distancesSaved?: boolean
 }
 
 type Step =
   | { kind: "idle" }
   | { kind: "reading" }
   | { kind: "match" }
-  | { kind: "diff"; diff: CardDiff; readCourseName: string | null; colours: TeeColourFill[] }
-  | { kind: "new-card"; newCard: NewCard; readCourseName: string | null }
+  | { kind: "diff"; diff: CardDiff; readCourseName: string | null; colours: TeeColourFill[]; distances: ReadDistances | null }
+  | { kind: "new-card"; newCard: NewCard; readCourseName: string | null; distances: ReadDistances | null }
   | { kind: "applying" }
-  | { kind: "done"; changed: number; rescored: number; reloadNeeded: boolean; created?: boolean }
+  | { kind: "done"; changed: number; rescored: number; reloadNeeded: boolean; created?: boolean; distancesLost: boolean }
   | { kind: "error"; message: string; problems: string[] }
 
 /** The host refuses anything over 4.5 MB outright; this leaves room to spare. */
@@ -109,7 +113,16 @@ async function keepAwake(): Promise<() => void> {
   }
 }
 
-const isYardage = (c: HoleChange) => c.column.startsWith("yardage_")
+/** What the person says the distances are in, where the card does not. */
+type UnitAnswer = DistanceUnit | "skip" | null
+
+/** The distances as they are sent: with their unit, or not at all. */
+const withUnit = (d: ReadDistances | null, answer: UnitAnswer) => {
+  const unit = d?.unit ?? answer
+  return d && unit && unit !== "skip" ? { unit, tees: d.tees } : null
+}
+
+const teeWord = (key: string) => key.replace(/(^|[\s/(-])[a-z]/g, m => m.toUpperCase())
 
 export default function CardCheck({
   courseId, tripCode, onApplied, face = "row", summary, gateLine,
@@ -131,10 +144,12 @@ export default function CardCheck({
   gateLine?: string
 }) {
   const [step, setStep] = useState<Step>({ kind: "idle" })
+  const [unitAnswer, setUnitAnswer] = useState<UnitAnswer>(null)
   const inputRef = useRef<HTMLInputElement>(null)
 
   async function onFile(file: File) {
     setStep({ kind: "reading" })
+    setUnitAnswer(null)
     const fail = (message: string, problems: string[] = []) => setStep({ kind: "error", message, problems })
     const sleepAgain = await keepAwake()
     try {
@@ -159,17 +174,18 @@ export default function CardCheck({
       try { body = JSON.parse(text) as CheckResponse } catch { /* cut short */ }
       if (!body) return fail(`The reading was cut short — try again. (${status})`)
       if (!body.ok) return fail(body.message ?? "Could not check the card — try again.", body.problems)
+      const distances = body.distances ?? null
       if (body.mode === "create" && body.newCard) {
         // No card recorded: the photo is offered back whole, for a yes.
-        setStep({ kind: "new-card", newCard: body.newCard, readCourseName: body.readCourseName ?? null })
+        setStep({ kind: "new-card", newCard: body.newCard, readCourseName: body.readCourseName ?? null, distances })
         return
       }
       const diff = body.diff!
       const colours = body.teeColours ?? []
-      if (diff.holeChanges.length === 0 && diff.teeChanges.length === 0 && colours.length === 0) {
+      if (diff.holeChanges.length === 0 && diff.teeChanges.length === 0 && colours.length === 0 && !distances) {
         setStep({ kind: "match" })
       } else {
-        setStep({ kind: "diff", diff, readCourseName: body.readCourseName ?? null, colours })
+        setStep({ kind: "diff", diff, readCourseName: body.readCourseName ?? null, colours, distances })
       }
     } catch {
       fail("Could not check the card — try again.")
@@ -178,7 +194,7 @@ export default function CardCheck({
     }
   }
 
-  async function apply(diff: CardDiff, colours: TeeColourFill[] = []) {
+  async function apply(diff: CardDiff, colours: TeeColourFill[], distances: ReturnType<typeof withUnit>) {
     setStep({ kind: "applying" })
     // Grouped here rather than in the route so what is sent is exactly what
     // was shown. Same shape lib/cardCheck.ts's holeUpdates/teeUpdates build.
@@ -204,6 +220,7 @@ export default function CardCheck({
           holes: [...holesByNumber.entries()].map(([holeNumber, fields]) => ({ holeNumber, fields })),
           tees: [...teesById.entries()].map(([teeId, fields]) => ({ teeId, fields })),
           teeColours: colours.map(c => ({ teeId: c.teeId, colour: c.colour })),
+          distances,
         }),
       })
       const body = (await res.json().catch(() => null)) as ApplyResponse | null
@@ -218,13 +235,14 @@ export default function CardCheck({
         changed: diff.holeChanges.length + diff.teeChanges.length + colours.length,
         rescored: body.rescored ?? 0,
         reloadNeeded,
+        distancesLost: body.distancesSaved === false,
       })
     } catch {
       setStep({ kind: "error", message: "Could not update the card — try again.", problems: [] })
     }
   }
 
-  async function applyNewCard(newCard: NewCard) {
+  async function applyNewCard(newCard: NewCard, distances: ReturnType<typeof withUnit>) {
     setStep({ kind: "applying" })
     try {
       const res = await fetch("/api/card-check/apply", {
@@ -236,6 +254,7 @@ export default function CardCheck({
           mode: "create",
           newHoles: newCard.holes,
           newTees: newCard.tees,
+          distances,
         }),
       })
       const body = (await res.json().catch(() => null)) as ApplyResponse | null
@@ -245,7 +264,7 @@ export default function CardCheck({
       }
       const reloadNeeded = !Array.isArray(body.holes) || !Array.isArray(body.tees)
       if (!reloadNeeded) onApplied(body.holes!, body.tees!)
-      setStep({ kind: "done", changed: newCard.holes.length, rescored: 0, reloadNeeded, created: true })
+      setStep({ kind: "done", changed: newCard.holes.length, rescored: 0, reloadNeeded, created: true, distancesLost: body.distancesSaved === false })
     } catch {
       setStep({ kind: "error", message: "Could not save the card — try again.", problems: [] })
     }
@@ -283,6 +302,36 @@ export default function CardCheck({
       {label}
     </button>
   )
+
+  // The card's distances: which tees, in which unit — asked where the card
+  // does not say, never guessed.
+  const distanceLines = (d: ReadDistances | null) => {
+    if (!d) return null
+    const names = Object.keys(d.tees).map(teeWord).join(", ")
+    if (d.unit) return <p className="text-ink/65 text-sm">Distances in {UNIT_WORD[d.unit]}: {names}.</p>
+    return (
+      <div className="space-y-2">
+        <p className="text-ink/80 text-sm">
+          The card does not say what its distances are in ({names}). Are they metres or yards?
+        </p>
+        <Segmented
+          label="What the distances are in"
+          dense
+          options={[
+            { value: "m", label: "Metres" },
+            { value: "yd", label: "Yards" },
+            { value: "skip", label: "Not sure" },
+          ]}
+          value={unitAnswer}
+          onChange={setUnitAnswer}
+        />
+        {unitAnswer === "skip" && (
+          <p className="t-cap text-ink/65">The distances will be left out.</p>
+        )}
+      </div>
+    )
+  }
+  const unitWanted = (d: ReadDistances | null) => !!d && !d.unit && unitAnswer === null
 
   if (step.kind === "idle") {
     if (face === "gate") {
@@ -383,6 +432,9 @@ export default function CardCheck({
             ? "✓ Card saved — this course is set up and verified."
             : `✓ Card updated to match the photo${step.rescored > 0 ? ` — ${step.rescored} saved scores re-scored.` : "."}`}
         </p>
+        {step.distancesLost && (
+          <p className="text-ink/65 text-sm mt-1">The distances could not be saved. Everything else was.</p>
+        )}
         {step.reloadNeeded && (
           <p className="text-ink/65 text-sm mt-1">Reload the page to see the corrected card.</p>
         )}
@@ -419,10 +471,12 @@ export default function CardCheck({
             On the card without printed ratings, so not recorded: {newCard.skippedTees.join(", ")}.
           </p>
         )}
+        {distanceLines(step.distances)}
         <div className="flex gap-2 pt-1">
           <button
             type="button"
-            onClick={() => applyNewCard(newCard)}
+            disabled={unitWanted(step.distances)}
+            onClick={() => applyNewCard(newCard, withUnit(step.distances, unitAnswer))}
             className={`${buttonClass("primary", false, true)} flex-1`}
           >
             Save this card
@@ -440,29 +494,25 @@ export default function CardCheck({
   }
 
   // ── The difference, and the question ──
-  const { diff, colours } = step
-  const scoringChanges = diff.holeChanges.filter(c => !isYardage(c))
-  const yardageChanges = diff.holeChanges.filter(isYardage)
-  const yardageByTee = new Map<string, number>()
-  for (const c of yardageChanges) {
-    yardageByTee.set(c.label, (yardageByTee.get(c.label) ?? 0) + 1)
-  }
+  const { diff, colours, distances } = step
+  const figures = diff.holeChanges.length + diff.teeChanges.length
+  const nothingToSave = figures === 0 && colours.length === 0 && unitAnswer === "skip"
   const genderWord = (g: string) => (g === "F" ? "ladies" : "men's")
 
   return (
     <div className={`${cardClass("raised")} px-4 py-4 space-y-3`}>
       {fileInput}
       <p className="text-ink text-sm font-semibold">
-        {diff.holeChanges.length + diff.teeChanges.length === 0
+        {figures === 0
           ? "The card matches the photo"
           : "The photo disagrees with the recorded card"}
         {step.readCourseName ? ` (${step.readCourseName})` : ""}
-        {diff.holeChanges.length + diff.teeChanges.length === 0 ? "." : ":"}
+        {figures === 0 ? "." : ":"}
       </p>
 
-      {scoringChanges.length > 0 && (
+      {diff.holeChanges.length > 0 && (
         <ul className="text-ink/80 text-sm space-y-1 tabular-nums">
-          {scoringChanges.map((c, i) => (
+          {diff.holeChanges.map((c, i) => (
             <li key={i} className="flex items-baseline gap-2">
               <span className="text-ink/50 w-14 flex-shrink-0">Hole {c.holeNumber}</span>
               <span>{c.label}</span>
@@ -488,11 +538,7 @@ export default function CardCheck({
         </ul>
       )}
 
-      {yardageByTee.size > 0 && (
-        <p className="text-ink/65 text-sm">
-          Yardages: {[...yardageByTee.entries()].map(([label, n]) => `${label} on ${n} hole${n === 1 ? "" : "s"}`).join(", ")}.
-        </p>
-      )}
+      {distanceLines(distances)}
 
       {/* Colours for tees that have none yet — read off the card, or
           worked out from a name like Granite or Sandstone. */}
@@ -519,10 +565,11 @@ export default function CardCheck({
       <div className="flex gap-2 pt-1">
         <button
           type="button"
-          onClick={() => apply(diff, colours)}
+          disabled={unitWanted(distances) || nothingToSave}
+          onClick={() => apply(diff, colours, withUnit(distances, unitAnswer))}
           className={`${buttonClass("primary", false, true)} flex-1`}
         >
-          {diff.holeChanges.length + diff.teeChanges.length === 0 ? "Save the colours" : "Use the photo\u2019s card"}
+          {figures === 0 ? (distances && unitAnswer !== "skip" ? "Save the distances" : "Save the colours") : "Use the photo\u2019s card"}
         </button>
         <button
           type="button"

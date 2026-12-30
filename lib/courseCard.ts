@@ -14,9 +14,9 @@
 // that — and a flag that does not gate the maths has no business gating the
 // display of the same numbers.
 //
-// Yardages are not here because they are not anywhere: the eight `yardage_*`
-// columns exist and have never been populated. An empty column is worse than
-// no column.
+// Distances are not here: most courses have none until a card is
+// photographed, and an empty column is worse than no column. They are on the
+// card inside scoring (lib/distances.ts).
 //
 // Pure. No I/O.
 

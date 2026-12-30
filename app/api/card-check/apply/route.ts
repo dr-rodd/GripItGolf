@@ -7,6 +7,7 @@ import {
   HOLE_COLUMNS, validHoleUpdate, validTeeUpdate, validateNewHoleRows,
   type NewHoleRow, type NewTeeRow, teeColourOf,
 } from '@/lib/cardCheck'
+import { mergeDistances, parseDistances, withDistances, type CourseDistances } from '@/lib/distances'
 import { validNewTee } from '@/lib/courseDirectory'
 
 // Changing the course record to match the photographed card, after the
@@ -63,6 +64,8 @@ async function handle(req: NextRequest) {
     newTees?: unknown[]
     /** Stored tees given the colour the photo suggests (`teeColourFills`). */
     teeColours?: unknown[]
+    /** The photo's distances, their unit known (lib/distances.ts). */
+    distances?: unknown
   } | null
 
   const courseId = body?.courseId ?? ''
@@ -75,6 +78,8 @@ async function handle(req: NextRequest) {
     .filter(c => typeof c.teeId === 'string' && UUID.test(c.teeId) && teeColourOf(c.colour))
     .map(c => ({ teeId: c.teeId as string, colour: teeColourOf(c.colour)! }))
 
+  const distances = parseDistances(body?.distances)
+
   if (!UUID.test(courseId)) {
     return NextResponse.json({ ok: false, message: 'A course id is required.' }, { status: 400 })
   }
@@ -84,10 +89,11 @@ async function handle(req: NextRequest) {
       courseId,
       Array.isArray(body?.newHoles) ? body!.newHoles! : [],
       Array.isArray(body?.newTees) ? body!.newTees! : [],
+      distances,
     )
   }
 
-  if (holes.length === 0 && tees.length === 0 && colours.length === 0) {
+  if (holes.length === 0 && tees.length === 0 && colours.length === 0 && !distances) {
     return NextResponse.json({ ok: false, message: 'There is nothing to change.' }, { status: 400 })
   }
   const holeUps = holes.filter(validHoleUpdate)
@@ -142,6 +148,8 @@ async function handle(req: NextRequest) {
     if (error) { console.error('card-check tee colour failed:', error); break }
   }
 
+  const distancesSaved = await saveDistances(supabaseAdmin, courseId, distances)
+
   // A card corrected from a photo is a card a photo has confirmed.
   // Best-effort: a failed write here costs the badge, not the apply.
   const { error: verifyError } = await supabaseAdmin
@@ -187,28 +195,51 @@ async function handle(req: NextRequest) {
   }
 
   // ── Hand back the card as it now stands ──
-  const [holesRes, teesRes] = await Promise.all([
+  const [holesRes, teesRes, distancesRes] = await Promise.all([
     supabaseAdmin.from('holes').select(HOLE_COLUMNS).eq('course_id', courseId).order('hole_number'),
     supabaseAdmin.from('tees').select('id, course_id, name, gender, par, course_rating, slope').eq('course_id', courseId),
+    supabaseAdmin.from('courses').select('distances').eq('id', courseId).maybeSingle(),
   ])
   if (holesRes.error || teesRes.error) {
     console.error('card-check re-read failed:', holesRes.error ?? teesRes.error)
     // The writes landed; only the echo failed. Say so rather than pretending
     // the update did not happen.
-    return NextResponse.json({ ok: true, holes: null, tees: null, rescored })
+    return NextResponse.json({ ok: true, holes: null, tees: null, rescored, distancesSaved })
   }
 
   return NextResponse.json({
     ok: true,
-    holes: holesRes.data ?? [],
+    holes: withDistances((holesRes.data ?? []) as unknown as { hole_number: number }[], (distancesRes.data as { distances?: unknown } | null)?.distances),
     tees: teesRes.data ?? [],
     rescored,
+    distancesSaved,
   })
+}
+
+// ─── The course's distances ───────────────────────────────────
+
+/**
+ * Laid over what the course already holds. Never a scoring figure, so a
+ * failure costs the distances and not the card — but it is said on screen:
+ * false only when there were some and they did not land.
+ */
+async function saveDistances(
+  db: ReturnType<typeof createAdminClient>, courseId: string, next: CourseDistances | null,
+): Promise<boolean> {
+  if (!next) return true
+  const { data, error: readError } = await db
+    .from('courses').select('distances').eq('id', courseId).maybeSingle()
+  const { error } = readError ? { error: readError } : await db
+    .from('courses')
+    .update({ distances: mergeDistances(parseDistances((data as { distances?: unknown } | null)?.distances), next) })
+    .eq('id', courseId)
+  if (error) console.error('card-check distances failed:', error)
+  return !error
 }
 
 // ─── Writing a whole card onto a course that has none ─────────
 
-async function handleCreate(courseId: string, newHoles: unknown[], newTees: unknown[]) {
+async function handleCreate(courseId: string, newHoles: unknown[], newTees: unknown[], distances: CourseDistances | null) {
   // Re-validated off the wire — the client saw a validated card, but what
   // arrives is what was sent, not what was shown.
   const holeProblems = validateNewHoleRows(newHoles)
@@ -297,6 +328,8 @@ async function handleCreate(courseId: string, newHoles: unknown[], newTees: unkn
     }
   }
 
+  const distancesSaved = await saveDistances(supabaseAdmin, courseId, distances)
+
   const { error: verifyError } = await supabaseAdmin
     .from('courses')
     .update({ card_verified: true })
@@ -304,19 +337,21 @@ async function handleCreate(courseId: string, newHoles: unknown[], newTees: unkn
   if (verifyError) console.error('card-check create verify flag failed:', verifyError)
 
   // ── Hand back the card as it now stands ──
-  const [holesRes, teesRes] = await Promise.all([
+  const [holesRes, teesRes, distancesRes] = await Promise.all([
     supabaseAdmin.from('holes').select(HOLE_COLUMNS).eq('course_id', courseId).order('hole_number'),
     supabaseAdmin.from('tees').select('id, course_id, name, gender, par, course_rating, slope').eq('course_id', courseId),
+    supabaseAdmin.from('courses').select('distances').eq('id', courseId).maybeSingle(),
   ])
   if (holesRes.error || teesRes.error) {
     console.error('card-check create re-read failed:', holesRes.error ?? teesRes.error)
-    return NextResponse.json({ ok: true, holes: null, tees: null, rescored: 0 })
+    return NextResponse.json({ ok: true, holes: null, tees: null, rescored: 0, distancesSaved })
   }
 
   return NextResponse.json({
     ok: true,
-    holes: holesRes.data ?? [],
+    holes: withDistances((holesRes.data ?? []) as unknown as { hole_number: number }[], (distancesRes.data as { distances?: unknown } | null)?.distances),
     tees: teesRes.data ?? [],
     rescored: 0,
+    distancesSaved,
   })
 }

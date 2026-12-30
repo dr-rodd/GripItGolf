@@ -21,8 +21,8 @@ const TOTAL_COL = '2.75rem'
  * both at once would be four rows of small figures on a screen with room for
  * two. `lib/courseCard.ts` decides which, and says so on the card itself.
  *
- * No yardage row. Those columns exist in the schema and have never held a
- * value, and an empty column is worse than no column.
+ * No distance row. Most courses hold none until a card is photographed, and
+ * an empty column is worse than no column.
  *
  * No total par either. Each nine already ends with its own, and a third
  * figure that is only those two added together is a number the card makes

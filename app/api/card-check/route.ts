@@ -5,6 +5,7 @@ import {
   CARD_SCHEMA, HOLE_COLUMNS, diffCard, diffIsEmpty, newCourseRows, teeColourFills,
   type StoredHole, type StoredTee,
 } from '@/lib/cardCheck'
+import { distanceOffer, parseDistances } from '@/lib/distances'
 import { readCard, type AskClaude, type MediaType } from './readCard'
 import { stillReading } from './stillReading'
 
@@ -94,12 +95,14 @@ async function handle(req: NextRequest) {
     return NextResponse.json({ ok: false, reason: 'no-course', message: 'No such course.' }, { status: 404 })
   }
 
-  const [holesRes, teesRes, colourRes] = await Promise.all([
+  const [holesRes, teesRes, colourRes, distancesRes] = await Promise.all([
     supabaseAdmin.from('holes').select(HOLE_COLUMNS).eq('course_id', courseId).order('hole_number'),
     supabaseAdmin.from('tees').select('id, course_id, name, gender, par, course_rating, slope').eq('course_id', courseId),
     // Each tee's colour (migration 075) in a query of its own: before 075
     // is pasted it fails, and the check simply offers no colours.
     supabaseAdmin.from('tees').select('id, colour').eq('course_id', courseId),
+    // The distances (migration 110), the same way: before it, none offered.
+    supabaseAdmin.from('courses').select('distances').eq('id', courseId).maybeSingle(),
   ])
   if (holesRes.error || teesRes.error) {
     console.error('card-check card query failed:', holesRes.error ?? teesRes.error)
@@ -149,6 +152,9 @@ async function handle(req: NextRequest) {
     })
   }
   const { card } = reading
+  const distances = distancesRes.error ? null : distanceOffer(
+    card.distances ?? null, parseDistances((distancesRes.data as { distances?: unknown } | null)?.distances),
+  )
 
   // ── No card yet: the photo becomes the record, once confirmed ──
   if (storedHoles.length === 0) {
@@ -161,6 +167,7 @@ async function handle(req: NextRequest) {
       newCard: colourRes.error
         ? (({ tees, ...rest }) => ({ ...rest, tees: tees.map(({ colour: _c, ...t }) => t) }))(newCourseRows(card))
         : newCourseRows(card),
+      distances,
     })
   }
 
@@ -186,5 +193,6 @@ async function handle(req: NextRequest) {
     readCourseName: card.courseName,
     diff,
     teeColours,
+    distances,
   })
 }

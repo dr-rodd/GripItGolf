@@ -225,7 +225,6 @@ export function teeParProblems(
       strokeIndex: h.stroke_index,
       parLadies: h.par_ladies,
       strokeIndexLadies: h.stroke_index_ladies,
-      yardages: {},
     })),
     tees: course.tees.map(t => ({
       name: t.name, gender: t.gender, par: null, courseRating: null, slope: null,

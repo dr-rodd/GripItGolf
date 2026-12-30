@@ -1,6 +1,7 @@
 "use client"
 
 import { summariseCard } from "@/lib/entryClient"
+import type { HoleDistances } from "@/lib/distances"
 import { useState, useEffect, useLayoutEffect, useCallback, useRef } from "react"
 import Link from "next/link"
 import { supabase } from "@/lib/supabase"
@@ -47,8 +48,8 @@ interface Round {
 interface Hole {
   id: string; hole_number: number; par: number; stroke_index: number; course_id: string
   par_ladies?: number; stroke_index_ladies?: number
-  yardage_black?: number; yardage_blue?: number; yardage_white?: number; yardage_red?: number
-  yardage_sandstone?: number; yardage_slate?: number; yardage_granite?: number; yardage_claret?: number
+  /** The course's distances, laid on by the server (lib/distances.ts). */
+  distances?: HoleDistances["distances"]; distance_unit?: HoleDistances["distance_unit"]
 }
 interface Tee {
   id: string; course_id: string; name: string; gender: string

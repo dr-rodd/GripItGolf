@@ -216,8 +216,9 @@ A consequence worth knowing: `validateNewHoleRows` enforces a strict column whit
   are present, matching `app/api/courses/route.ts`. A flag that is a function of data
   already in the file is a second copy waiting to disagree with the first.
 - **Yardages.** `yardage_black` … `yardage_claret` are permitted and range-checked, but do
-  not go looking for them. Those eight columns have never held a value and nothing on any
-  screen reads them; half-filling them is worse than leaving them empty.
+  not go looking for them. A course's distances come from its card's photo now, in its own
+  unit and under its own tee names (`courses.distances`, `lib/distances.ts`); these eight are
+  only still read as yards for a tee with nothing there.
 
 ---
 

@@ -27,6 +27,9 @@ import type { ActiveLiveRound } from "./activeLiveRound"
 import LiveLeaderboardPanel from "./LiveLeaderboardPanel"
 import BackButton from "@/app/components/BackButton"
 import CardCheck from "./CardCheck"
+import {
+  distanceOf, distanceTotal, unitFor, UNIT_HEAD, UNIT_SHORT, type Distance, type HoleDistances,
+} from "@/lib/distances"
 import ScorecardGate from "@/app/components/ScorecardGate"
 import { buttonClass, cardClass, optionClass } from "@/app/components/ui"
 import { IconCheck } from "@/app/components/icons"
@@ -64,8 +67,8 @@ interface Round {
 interface Hole {
   id: string; hole_number: number; par: number; stroke_index: number; course_id: string
   par_ladies?: number; stroke_index_ladies?: number
-  yardage_black?: number; yardage_blue?: number; yardage_white?: number; yardage_red?: number
-  yardage_sandstone?: number; yardage_slate?: number; yardage_granite?: number; yardage_claret?: number
+  /** The course's distances, laid on by the server (lib/distances.ts). */
+  distances?: HoleDistances["distances"]; distance_unit?: HoleDistances["distance_unit"]
 }
 interface Tee {
   id: string; course_id: string; name: string; gender: string
@@ -287,10 +290,6 @@ export function resolveCourseHandicap(
   if (existingHcp?.playing_handicap !== undefined) return existingHcp.playing_handicap
   console.warn(`[handicap-fallback] no tee and no round_handicap for player ${player.id}. context=${context}`)
   return player.handicap
-}
-function yardageForTee(hole: Hole, teeName: string): number | null {
-  const key = `yardage_${teeName.toLowerCase()}` as keyof Hole
-  return (hole[key] as number | undefined) ?? null
 }
 /**
  * Holes sitting on this phone that the server has not taken yet.
@@ -1874,8 +1873,8 @@ export default function LiveScoringFlow({
           const ROUND_DATES: Record<number, string> = { 1: "Thu 16 Apr", 2: "Fri 17 Apr", 3: "Sat 18 Apr" }
           const dateLabel = ROUND_DATES[currentRound?.round_number ?? 0] ?? ""
 
-          let totalPts = 0, totalGross = 0, totalYards = 0, totalPar = 0
-          let front9Pts = 0, front9Gross = 0, front9Yards = 0, front9Par = 0
+          let totalPts = 0, totalGross = 0, totalPar = 0
+          let front9Pts = 0, front9Gross = 0, front9Par = 0
           let hasAnyScore = false
 
           const rows = courseHoles.map((hole, idx) => {
@@ -1891,24 +1890,24 @@ export default function LiveScoringFlow({
             const pts       = isNR ? 0 : gross !== null
               ? calcStableford(gross, ePar, eSI, playingHcp)
               : null
-            const yardage = yardageForTee(hole, tee.name)
+            const distance = distanceOf(hole, tee.name)
 
             if (pts !== null) { totalPts += pts; hasAnyScore = true }
             if (grossFull !== null) totalGross += grossFull
-            if (yardage) totalYards += yardage
             totalPar += ePar
             if (idx < 9) {
               if (pts !== null) front9Pts += pts
               if (grossFull !== null) front9Gross += grossFull
-              if (yardage) front9Yards += yardage
               front9Par += ePar
             }
-            return { hole, idx, isNR, gross, pts, ePar, eSI, yardage }
+            return { hole, idx, isNR, gross, pts, ePar, eSI, distance }
           })
 
           const back9Pts   = totalPts   - front9Pts
           const back9Gross = totalGross - front9Gross
-          const back9Yards = totalYards - front9Yards
+          const outDistance = distanceTotal(courseHoles.slice(0, 9), tee.name)
+          const inDistance = distanceTotal(courseHoles.slice(9), tee.name)
+          const fullDistance = distanceTotal(courseHoles, tee.name)
           const back9Par   = totalPar   - front9Par
 
           // Score symbol — tight fit, number fills most of symbol, uniform row height
@@ -1973,17 +1972,17 @@ export default function LiveScoringFlow({
 
                 {/* Column headers */}
                 <div className={`${grid} px-3 py-2 ${SC_RULE} ${SC_HEAD}`}>
-                  {(["Hole","Yds","Par","SI","Score","Pts"] as const).map((h, i) => (
+                  {["Hole", UNIT_HEAD[unitFor(courseHoles, tee.name)], "Par", "SI", "Score", "Pts"].map((h, i) => (
                     <span key={h} className={`${SC_HEAD_TEXT} ${i === 4 ? "text-center" : i === 5 ? "text-right" : ""}`} style={sf}>{h}</span>
                   ))}
                 </div>
               </div>
 
               {/* Front 9 */}
-              {rows.slice(0, 9).map(({ hole, isNR, gross, pts, ePar, eSI, yardage }) => (
+              {rows.slice(0, 9).map(({ hole, isNR, gross, pts, ePar, eSI, distance }) => (
                 <div key={hole.id} className={`${grid} px-3 py-2 items-center ${SC_RULE} ${scRow(hole.hole_number)}`}>
                   <span className={`text-base font-semibold ${dark}`} style={sf}>{hole.hole_number}</span>
-                  <span className={`text-base ${muted}`} style={sf}>{yardage ?? "—"}</span>
+                  <span className={`text-base ${muted}`} style={sf}>{distance?.value ?? "—"}</span>
                   <span className={`text-base ${dark}`} style={sf}>{ePar}</span>
                   <span className={`text-base ${muted}`} style={sf}>{eSI}</span>
                   <span className="flex items-center justify-center">{scoreSymbol(gross, ePar, isNR)}</span>
@@ -1994,7 +1993,7 @@ export default function LiveScoringFlow({
               {/* Out subtotal — gold fill, bolder text */}
               <div className={`${grid} px-3 py-2.5 items-center ${SC_RULE} ${SC_BAND}`}>
                 <span className="text-sm font-bold text-ink/80" style={sf}>Out</span>
-                <span className={`text-sm ${muted}`} style={sf}>{front9Yards > 0 ? front9Yards : "—"}</span>
+                <span className={`text-sm ${muted}`} style={sf}>{outDistance ?? "—"}</span>
                 <span className={`text-sm font-bold ${dark}`} style={sf}>{front9Par}</span>
                 <span />
                 <span className={`text-center text-xl font-bold ${dark}`} style={sf}>{front9Gross > 0 ? front9Gross : "—"}</span>
@@ -2002,10 +2001,10 @@ export default function LiveScoringFlow({
               </div>
 
               {/* Back 9 — pos = idx+1; bg when idx is even (pos is odd) */}
-              {rows.slice(9).map(({ hole, isNR, gross, pts, ePar, eSI, yardage }) => (
+              {rows.slice(9).map(({ hole, isNR, gross, pts, ePar, eSI, distance }) => (
                 <div key={hole.id} className={`${grid} px-3 py-2 items-center ${SC_RULE} ${scRow(hole.hole_number)}`}>
                   <span className={`text-base font-semibold ${dark}`} style={sf}>{hole.hole_number}</span>
-                  <span className={`text-base ${muted}`} style={sf}>{yardage ?? "—"}</span>
+                  <span className={`text-base ${muted}`} style={sf}>{distance?.value ?? "—"}</span>
                   <span className={`text-base ${dark}`} style={sf}>{ePar}</span>
                   <span className={`text-base ${muted}`} style={sf}>{eSI}</span>
                   <span className="flex items-center justify-center">{scoreSymbol(gross, ePar, isNR)}</span>
@@ -2016,7 +2015,7 @@ export default function LiveScoringFlow({
               {/* In subtotal — gold fill, bolder text */}
               <div className={`${grid} px-3 py-2.5 items-center ${SC_RULE} ${SC_BAND}`}>
                 <span className="text-sm font-bold text-ink/80" style={sf}>In</span>
-                <span className={`text-sm ${muted}`} style={sf}>{back9Yards > 0 ? back9Yards : "—"}</span>
+                <span className={`text-sm ${muted}`} style={sf}>{inDistance ?? "—"}</span>
                 <span className={`text-sm font-bold ${dark}`} style={sf}>{back9Par}</span>
                 <span />
                 <span className={`text-center text-xl font-bold ${dark}`} style={sf}>{back9Gross > 0 ? back9Gross : "—"}</span>
@@ -2026,7 +2025,7 @@ export default function LiveScoringFlow({
               {/* Total — deepest gold, heaviest weight */}
               <div className={`${grid} px-3 py-3 items-center rounded-b-2xl ${SC_BAND_TOTAL}`}>
                 <span className="text-[13px] font-bold text-ink/80" style={sf}>Tot</span>
-                <span className={`text-sm font-semibold ${muted}`} style={sf}>{totalYards > 0 ? totalYards : "—"}</span>
+                <span className={`text-sm font-semibold ${muted}`} style={sf}>{fullDistance ?? "—"}</span>
                 <span className={`text-sm font-bold ${dark}`} style={sf}>{totalPar}</span>
                 <span />
                 <span className={`text-center text-xl font-extrabold ${dark}`} style={sf}>{hasAnyScore && totalGross > 0 ? totalGross : "—"}</span>
@@ -2179,7 +2178,7 @@ function HoleCard({
               // handleHoleSubmit, which does not see this number.
               playingHcp={displayHcp}
               runningTotal={runningTotals[player.id] ?? 0}
-              yardage={yardageForTee(hole, tee.name)}
+              distance={distanceOf(hole, tee.name)}
               trackStats={trackStats}
               putts={hs.putts}
               fairway={hs.fairway}
@@ -2232,7 +2231,7 @@ function HoleCard({
 
 function LivePlayerTile({
   hole, effectivePar, effectiveSI, playerName, teamColor,
-  score, isNR, playingHcp, yardage, runningTotal,
+  score, isNR, playingHcp, distance, runningTotal,
   trackStats, putts, fairway,
   onChange, onToggleNR, onPutts, onFairway,
 }: {
@@ -2244,7 +2243,7 @@ function LivePlayerTile({
   score: number | null
   isNR: boolean
   playingHcp: number
-  yardage?: number | null
+  distance?: Distance | null
   runningTotal: number
   trackStats: boolean
   putts: number | null
@@ -2322,7 +2321,7 @@ function LivePlayerTile({
               Par <span className="text-ink font-semibold">{effectivePar}</span>
             </span>
             <span className="text-ink/50 text-base">SI {effectiveSI}</span>
-            {yardage && <span className="text-ink/50 text-sm">{yardage} yds</span>}
+            {distance && <span className="text-ink/50 text-sm">{distance.value} {UNIT_SHORT[distance.unit]}</span>}
           </div>
           <button
             onClick={onToggleNR}
@@ -2396,7 +2395,7 @@ function LivePlayerTile({
         {/* Hole info */}
         <div className="flex flex-col gap-0.5 w-20 flex-shrink-0">
           <span className="text-ink/65 text-sm">Par {effectivePar} · SI {effectiveSI}</span>
-          {yardage && <span className="text-ink/65 text-sm">{yardage} yds</span>}
+          {distance && <span className="text-ink/65 text-sm">{distance.value} {UNIT_SHORT[distance.unit]}</span>}
           {label && <span className={`text-sm font-semibold mt-0.5 ${color}`}>{label}</span>}
         </div>
 

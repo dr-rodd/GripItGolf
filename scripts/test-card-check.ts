@@ -8,8 +8,7 @@
  *      a half-read ladies card, a par of 45 — none of it may reach a diff.
  *   2. The photo is only the challenger. A card with no ladies row must
  *      never erase a stored ladies card; a missing slope challenges nothing.
- *   3. A stored null against a read value is an addition, not a mismatch —
- *      that is how the empty yardage columns finally fill.
+ *   3. A stored null against a read value is an addition, not a mismatch.
  *   4. The apply guard. Updates come back off the wire, so a column outside
  *      the whitelist or a value outside its range is refused whole.
  */
@@ -19,10 +18,14 @@ import {
   normalizeCard, validateCard, diffCard, diffIsEmpty,
   holeUpdates, teeUpdates, validHoleUpdate, validTeeUpdate,
   newCourseRows, validateNewHoleRows, teeColourOf, teeColourFills, CARD_SCHEMA,
-  EXTRACTION_PROMPT, YARDAGE_TEES,
+  EXTRACTION_PROMPT,
   type ExtractedCard, type ExtractedHole, type StoredHole, type StoredTee,
 } from '../lib/cardCheck'
 import { readCard, SECOND_LOOK_BY_MS, type AskClaude } from '../app/api/card-check/readCard'
+import {
+  readDistances, parseDistances, distanceOffer, mergeDistances, withDistances,
+  distanceOf, distanceTotal, unitFor,
+} from '../lib/distances'
 import { stillReading } from '../app/api/card-check/stillReading'
 import { KNOWN_TEE_NAMES, teeNameHasColour } from '../lib/teeColours'
 
@@ -53,7 +56,6 @@ function goodHoles(): ExtractedHole[] {
     strokeIndex: SIS[i],
     parLadies: null,
     strokeIndexLadies: null,
-    yardages: {},
   }))
 }
 
@@ -84,14 +86,12 @@ section('normalizeCard')
   const card = normalizeCard({
     courseName: null,
     holes: [
-      { number: 2, par: 5, strokeIndex: 3, parLadies: null, strokeIndexLadies: null,
-        yardages: [{ tee: ' Blue ', yards: 410 }, { tee: 'Green', yards: 395 }] },
-      { number: 1, par: 4, strokeIndex: 7, parLadies: null, strokeIndexLadies: null, yardages: [] },
+      { number: 2, par: 5, strokeIndex: 3, parLadies: null, strokeIndexLadies: null },
+      { number: 1, par: 4, strokeIndex: 7, parLadies: null, strokeIndexLadies: null },
     ],
     tees: [{ name: '  Blue ', gender: 'M', par: 72, courseRating: null, slope: null }],
   })
   eq(card.holes.map(h => h.number), [1, 2], 'holes come out sorted by number')
-  eq(card.holes[1].yardages, { blue: 410 }, 'yardages keyed by lowercased colour; colours without a column dropped')
   eq(card.tees[0].name, 'Blue', 'tee names trimmed')
 }
 
@@ -145,10 +145,6 @@ section('validateCard: the ladies card is all or nothing')
 
 section('validateCard: ranges')
 {
-  const badYards = goodCard()
-  badYards.holes[0] = { ...badYards.holes[0], yardages: { blue: 4100 } }
-  ok(validateCard(badYards).length > 0, 'a 4100-yard hole is refused')
-
   const badSlope = goodCard({ tees: [{ name: 'Blue', gender: 'M', par: 72, courseRating: 71.4, slope: 300 }] })
   ok(validateCard(badSlope).some(p => p.includes('55 to 155')), 'a slope of 300 is refused')
 
@@ -203,13 +199,6 @@ section('diffCard: additions from null')
   const d = diffCard(card, storedHoles(), storedTees())
   eq(d.holeChanges.length, 36, 'a ladies card lands as 18 pars and 18 indices')
   ok(d.holeChanges.every(c => c.from === null), 'each shown as an addition, from nothing')
-
-  const yards = goodCard()
-  yards.holes = yards.holes.map(h => ({ ...h, yardages: { blue: 400 } }))
-  const dy = diffCard(yards, storedHoles(), storedTees())
-  eq(dy.holeChanges.length, 18, 'yardages fill the empty columns')
-  eq(dy.holeChanges[0].column, 'yardage_blue', 'under the tee\'s own column')
-  eq(dy.holeChanges[0].label, 'Blue yards', 'named for a person')
 }
 
 section('diffCard: tees')
@@ -266,7 +255,7 @@ section('the apply guard refuses what the routes must never write')
   ok(!validHoleUpdate({ holeNumber: 4, fields: { stroke_index: 3.5 } }), 'a fractional index is refused')
   ok(!validHoleUpdate({ holeNumber: 0, fields: { par: 4 } }), 'hole 0 is refused')
   ok(!validHoleUpdate({ holeNumber: 4, fields: {} }), 'an empty update is refused')
-  ok(validHoleUpdate({ holeNumber: 4, fields: { yardage_blue: 410 } }), 'a yardage lands')
+  ok(!validHoleUpdate({ holeNumber: 4, fields: { yardage_blue: 410 } }), 'the old yards columns are no longer written')
   ok(!validTeeUpdate({ teeId: 't-blue', fields: { gender: 1 } }), 'a tee column outside par/CR/slope is refused')
   ok(!validTeeUpdate({ teeId: 't-blue', fields: { slope: 300 } }), 'a slope of 300 is refused')
   ok(validTeeUpdate({ teeId: 't-blue', fields: { course_rating: 71.4 } }), 'a fractional course rating is allowed — CR is decimal')
@@ -277,12 +266,7 @@ section('the apply guard refuses what the routes must never write')
 
 section('newCourseRows — the first photo becomes the card')
 {
-  const holes = goodHoles().map((h, i) => ({
-    ...h,
-    yardages: (i === 0 ? { blue: 412 } : {}) as Record<string, number>,
-  }))
   const { holes: rows, tees, skippedTees } = newCourseRows(goodCard({
-    holes,
     tees: [
       { name: 'Blue', gender: 'M', par: null, courseRating: 71.4, slope: 125 },
       { name: 'Red', gender: 'F', par: 74, courseRating: 72.8, slope: 128 },
@@ -294,8 +278,6 @@ section('newCourseRows — the first photo becomes the card')
   eq(rows[0].hole_number, 1, 'numbered from one')
   eq(rows[0].par, PARS[0], 'pars carried over')
   eq(rows[0].stroke_index, SIS[0], 'indices carried over')
-  eq(rows[0].yardage_blue, 412, 'a read yardage lands on its column')
-  ok(!('yardage_blue' in rows[1]), 'an unread yardage stays absent, not zero')
   eq(rows[0].par_ladies, null, 'no ladies card, null ladies columns')
 
   eq(tees.length, 2, 'only fully-rated tees become rows, first reading wins')
@@ -330,7 +312,7 @@ ok(/permutation of 1 to 18/.test(EXTRACTION_PROMPT), 'the permutation rule is st
 ok(/[Ll]adies/.test(EXTRACTION_PROMPT), 'the ladies rows are called out')
 ok(/OUT, IN and TOTAL/.test(EXTRACTION_PROMPT), 'totals are excluded')
 ok(/slope/i.test(EXTRACTION_PROMPT), 'tee ratings are asked for')
-eq(YARDAGE_TEES.length, 8, 'the eight yardage columns, no more')
+ok(/never convert/.test(EXTRACTION_PROMPT) && /not_stated/.test(EXTRACTION_PROMPT), 'distances are read as printed, and an unstated unit is said to be')
 
 section('Tee colours — only for names that do not already say one (Ross, 11 Nov 2026)')
 {
@@ -388,12 +370,62 @@ section('Tee colours — only for names that do not already say one (Ross, 11 No
   ok(styles.includes('export function teeSwatch'), 'a stored colour is drawn on the tee dot, the name\'s guess behind it')
 }
 
+// ─── Distances: the course's own unit, its own tee names ──────
+
+section('Distances — the native unit and tee names, never converted (Ross, 30 Dec 2026)')
+{
+  const row = (n: number) => PARS.map(p => p * n)
+  const read = readDistances({ unit: 'metres', tees: [
+    { tee: ' Green ', holes: row(90) },
+    { tee: 'Medal Tees', holes: row(85) },
+    { tee: 'Short', holes: row(80).slice(0, 17) },
+    { tee: 'Empty', holes: PARS.map(() => null) },
+  ] })!
+  eq([read.unit, Object.keys(read.tees)], ['m', ['green', 'medal']],
+    'any tee name is kept, in the card\'s unit; a row that is not eighteen, or has nothing in it, is not')
+  eq(read.tees.green, row(90), '  …and the figures are as printed')
+  eq(readDistances({ unit: 'metres', tees: [] }), null, 'a card with no distances offers none')
+  const odd = readDistances({ unit: 'yards', tees: [{ tee: 'Blue', holes: row(100).map((v, i) => i === 3 ? 4100 : v) }] })!
+  eq(odd.tees.blue[3], null, 'a figure that cannot be right is dropped')
+  eq(validateCard(goodCard({ distances: odd })), [], '  …and never fails the card')
+
+  const unsaid = readDistances({ unit: 'not_stated', tees: [{ tee: 'Green', holes: row(90) }] })!
+  eq(unsaid.unit, null, 'a card that does not say its unit is not guessed at')
+  eq(parseDistances(unsaid), null, '  …and cannot be saved until somebody says')
+  eq(parseDistances({ unit: 'feet', tees: { green: row(90) } }), null, 'no other unit gets in')
+
+  const stored = { unit: 'm' as const, tees: { green: row(90), medal: row(85) } }
+  eq(distanceOffer(read, stored), null, 'distances the course already holds are not offered again')
+  eq(distanceOffer(unsaid, stored), null, '  …nor asked about, where the figures are the stored ones')
+  ok(distanceOffer({ ...read, unit: 'yd' }, stored) !== null, 'the same figures in the other unit are news')
+
+  const gap = { unit: 'm' as const, tees: { green: row(91).map((v, i) => i === 0 ? null : v) } }
+  const merged = mergeDistances(stored, gap)
+  eq([merged.tees.green[0], merged.tees.green[1], merged.tees.medal[0]], [360, 455, 340],
+    'a newer photo wins, and a hole or tee it did not read keeps its figure')
+  eq(Object.keys(mergeDistances(stored, { unit: 'yd', tees: { green: row(100) } }).tees), ['green'],
+    'a change of unit keeps nothing old: never half metres, half yards')
+
+  const holes = withDistances(storedHoles().map(h => ({ ...h, yardage_green: 1, yardage_blue: 400 })), merged)
+  eq(distanceOf(holes[1], 'Green'), { value: 455, unit: 'm' }, 'a hole says its distance with its unit')
+  eq(distanceOf(holes[1], 'Blue'), { value: 400, unit: 'yd' }, 'distances saved before stay yards')
+  eq(distanceOf(holes[1], 'Gold'), null, 'a tee with none has none')
+  eq([unitFor(holes, 'Green'), unitFor(holes, 'Blue')], ['m', 'yd'], '  …and the column is headed to match')
+  eq([distanceTotal(holes, 'Blue'), distanceTotal(holes, 'Gold')], [7200, null], 'totals add up, or are not given')
+  const missing = withDistances(storedHoles().map(h => ({ ...h, yardage_green: 400 })), gap)
+  eq([distanceOf(missing[0], 'Green'), distanceTotal(missing, 'Green')], [null, null],
+    'an unread metre is never filled in with an old yard, and a nine with a gap has no total')
+
+  const apply = fs.readFileSync('app/api/card-check/apply/route.ts', 'utf-8')
+  ok(apply.includes('parseDistances(body?.distances)') && apply.includes('mergeDistances('), 'the save step checks and lays them over')
+}
+
 // ─── The second look ───────────────────────────────────────────
 
 async function secondLook() {
   section('A reading that does not hold together gets one second look')
   const wire = (holes: ExtractedHole[]) => JSON.stringify({
-    courseName: 'Portsalon', tees: [], holes: holes.map(h => ({ ...h, yardages: [] })),
+    courseName: 'Portsalon', tees: [], holes,
   })
   const good = wire(goodHoles())
   const bad = wire(goodHoles().map((h, i) => (i === 1 ? { ...h, strokeIndex: SIS[0] } : h)))
