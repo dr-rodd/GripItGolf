@@ -22,6 +22,7 @@ import {
   EXTRACTION_PROMPT, YARDAGE_TEES,
   type ExtractedCard, type ExtractedHole, type StoredHole, type StoredTee,
 } from '../lib/cardCheck'
+import { readCard, SECOND_LOOK_BY_MS, type AskClaude } from '../app/api/card-check/readCard'
 import { KNOWN_TEE_NAMES, teeNameHasColour } from '../lib/teeColours'
 
 let passed = 0, failed = 0
@@ -386,10 +387,64 @@ section('Tee colours — only for names that do not already say one (Ross, 11 No
   ok(styles.includes('export function teeSwatch'), 'a stored colour is drawn on the tee dot, the name\'s guess behind it')
 }
 
+// ─── The second look ───────────────────────────────────────────
+
+async function secondLook() {
+  section('A reading that does not hold together gets one second look')
+  const wire = (holes: ExtractedHole[]) => JSON.stringify({
+    courseName: 'Portsalon', tees: [], holes: holes.map(h => ({ ...h, yardages: [] })),
+  })
+  const good = wire(goodHoles())
+  const bad = wire(goodHoles().map((h, i) => (i === 1 ? { ...h, strokeIndex: SIS[0] } : h)))
+  type Answer = Awaited<ReturnType<AskClaude>>
+  const say = (text: string, stop_reason: string = 'end_turn') =>
+    ({ stop_reason, content: [{ type: 'text', text, citations: null }] }) as Answer
+
+  const run = async (answers: (Answer | Error)[], clock: number[] = []) => {
+    const asked: { roles: string[]; last: string; effort: string }[] = []
+    const reading = await readCard('photo', 'image/jpeg', async (messages, effort) => {
+      const last = messages[messages.length - 1].content
+      asked.push({ roles: messages.map(m => m.role), last: typeof last === 'string' ? last : '', effort })
+      const a = answers[asked.length - 1]
+      if (a instanceof Error) throw a
+      return a
+    }, () => clock.shift() ?? 0)
+    return { reading, asked }
+  }
+
+  const once = await run([say(good)])
+  ok(once.reading.ok && once.asked.length === 1, 'a clean reading is asked for once')
+
+  const mended = await run([say(bad), say(good)])
+  ok(mended.reading.ok && mended.reading.looks === 2, 'a broken one is looked at again, and the mended card is taken')
+  eq(mended.asked[1].roles, ['user', 'assistant', 'user'], '  …with the first answer handed back')
+  ok(mended.asked[1].last.includes('do not make a full set of 1 to 18'), '  …and told exactly what was wrong')
+  ok(/return null rather than a figure chosen/.test(mended.asked[1].last), '  …but never to make the sums work')
+
+  const still = await run([say(bad), say(bad), say(good)])
+  ok(!still.reading.ok && still.reading.reason === 'unclear' && still.asked.length === 2, 'still broken after two, it is refused')
+
+  const garbled = await run([say('{"holes"', 'schema_enforcement_failed'), say(good)])
+  ok(garbled.reading.ok && garbled.asked[1].roles.length === 1, 'an answer that never fitted the form is asked afresh')
+  const half = await run([say(good, 'schema_enforcement_failed'), say(good, 'schema_enforcement_failed')])
+  ok(!half.reading.ok, '  …and is never trusted, even where it reads')
+
+  for (const stop of ['refusal', 'max_tokens']) {
+    const r = await run([say(good, stop), say(good)])
+    ok(!r.reading.ok && r.asked.length === 1, `${stop} is an answer, not a reason to ask again`)
+  }
+  const late = await run([say(bad), say(good)], [0, SECOND_LOOK_BY_MS + 1])
+  ok(!late.reading.ok && late.asked.length === 1, 'with no time left the first refusal stands')
+  const lost = await run([say(bad), new Error('timed out')])
+  ok(!lost.reading.ok && lost.reading.problems.length > 0, 'a second look that fails keeps the first one\'s reasons')
+}
+
 // ─── Result ────────────────────────────────────────────────────
 
-console.log(`\n${passed} passed, ${failed} failed`)
-if (failed > 0) {
-  console.log(failures.map(f => `  - ${f}`).join('\n'))
-  process.exit(1)
-}
+secondLook().then(() => {
+  console.log(`\n${passed} passed, ${failed} failed`)
+  if (failed > 0) {
+    console.log(failures.map(f => `  - ${f}`).join('\n'))
+    process.exit(1)
+  }
+}).catch(e => { console.error(e); process.exit(1) })

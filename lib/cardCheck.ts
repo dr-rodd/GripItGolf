@@ -146,14 +146,33 @@ export const EXTRACTION_PROMPT = `Read this golf scorecard photograph and extrac
 
 For each of the 18 holes: the men's par, the men's stroke index, the ladies par and ladies stroke index if the card prints separate ladies rows (null if it does not), and the yardage for each tee colour shown.
 
+Finding your way around the card:
+- The photo may be sideways, upside down, creased or taken at an angle. Work out which way the print runs first.
+- The holes may run across the card or down it, and the front and back nine may be on separate panels. Read both nines.
+- Stroke index may be headed "S.I.", "SI", "Index", "Stroke" or "Hcp". On many cards one nine holds the odd numbers and the other the even.
+- Distances may be printed in metres. The yardages are yards only: if the card says metres, return no yardages rather than metres under the wrong name.
+- Handwritten scores are not part of the card. Ignore them.
+
 Rules — accuracy matters more than completeness:
-- A stroke index column is always a permutation of 1 to 18. If you cannot read a value with confidence, return null for that whole column rather than guessing — a wrong index is worse than none.
-- Ladies rows are usually printed in red or marked "Ladies". Do not copy the men's figures into the ladies fields — return null for both ladies fields on every hole if the card has no separate ladies row.
-- Ignore OUT, IN and TOTAL columns — holes only.
+- A stroke index column is always a permutation of 1 to 18. Check yours holds each number once. If one figure is hard to make out, look again: the numbers the column has not used narrow it down, and the print must agree. If the print still does not settle it, return null for that hole — never a number you did not read, because a wrong index is worse than none.
+- Ladies rows are usually printed in red or marked "Ladies". Do not copy the men's figures into the ladies fields — return null for both ladies fields on every hole if the card has no separate ladies row. Where one box prints both, such as "4/5", the men's figure comes first unless the card says otherwise. Where a ladies par is printed only on the holes that differ, use the men's par on the rest.
+- Ignore OUT, IN and TOTAL columns — holes only. Do use them to check yourself: the pars you read should add up to the printed totals.
 - Yardage tee names are the colour printed on the card (e.g. "Blue", "Red"), one entry per tee per hole. Skip a tee's yardage on a hole you cannot read.
 - For each tee box shown on the card: its colour name, whether it is a men's or ladies tee (ladies tees are usually Red or Claret and carry the ladies ratings), its total par, and its course rating and slope if printed (often in a ratings box, e.g. "CR 71.4 / Slope 125"). Null for anything not printed.
 - For each tee, colour is an approximate hex colour (#RRGGBB) for its marker, but ONLY for a tee whose name is not one of Black, Blue, White, Red, Yellow, Sandstone, Slate, Granite or Claret — those already have a colour, so return null for them. For any other tee: the colour it is printed in on the card where it is shown, otherwise what its name suggests (a rock or material by its look, an unusual colour as itself). Null if neither the card nor the name gives any idea.
 - courseName is the club or course name printed on the card, null if unreadable.`
+
+/**
+ * The second look: the first answer handed back with what is wrong with it.
+ * It names the faults and never suggests an answer, so a card that cannot be
+ * read stays unread rather than being made to add up.
+ */
+export function secondLookPrompt(problems: readonly string[]): string {
+  return `That reading does not hold together:
+${problems.map(p => `- ${p}`).join('\n')}
+
+Look at the photo again at those places, checking each figure lines up with its own hole, and return the whole card. Correct only what the print shows. Where it cannot be read, return null rather than a figure chosen to make the sums work.`
+}
 
 // ─── Raw shapes off the wire ──────────────────────────────────
 

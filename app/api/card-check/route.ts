@@ -2,10 +2,10 @@ import { NextRequest, NextResponse } from 'next/server'
 import Anthropic from '@anthropic-ai/sdk'
 import { createAdminClient } from '@/lib/supabase-admin'
 import {
-  CARD_SCHEMA, EXTRACTION_PROMPT, HOLE_COLUMNS,
-  normalizeCard, validateCard, diffCard, diffIsEmpty, newCourseRows, teeColourFills,
+  CARD_SCHEMA, HOLE_COLUMNS, diffCard, diffIsEmpty, newCourseRows, teeColourFills,
   type StoredHole, type StoredTee,
 } from '@/lib/cardCheck'
+import { readCard, type AskClaude, type MediaType } from './readCard'
 
 // A photograph of the real scorecard, checked against the course record.
 //
@@ -25,14 +25,17 @@ import {
 // a whole new card, and ./apply writes it after the person says yes.
 
 export const dynamic = 'force-dynamic'
-// Reading a dense scorecard takes real thought. Vercel's default window is
-// shorter than a careful extraction.
-export const maxDuration = 60
+// Reading a dense scorecard takes real thought, and a first look that does
+// not add up gets a second. At 60 seconds Vercel could cut off a careful
+// reading, and the phone was told only to try again.
+export const maxDuration = 180
+
+/** Give up while there is still time to say so in words. */
+const READ_DEADLINE_MS = 165_000
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
-const MEDIA_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const
-type MediaType = (typeof MEDIA_TYPES)[number]
+const MEDIA_TYPES: readonly MediaType[] = ['image/jpeg', 'image/png', 'image/webp']
 
 /** ~6 MB of base64 — far above what the client's downscale produces. */
 const MAX_IMAGE_CHARS = 8_000_000
@@ -115,58 +118,42 @@ async function handle(req: NextRequest) {
     .map(t => ({ ...t, colour: colourOf.get(t.id) ?? null }))
 
   // ── Ask Claude to read the photo ──
-  const client = new Anthropic({ apiKey })
-  const response = await client.messages.create({
-    model: 'claude-opus-5',
-    max_tokens: 16000,
-    output_config: {
-      format: { type: 'json_schema', schema: CARD_SCHEMA as unknown as Record<string, unknown> },
-    },
-    messages: [{
-      role: 'user',
-      content: [
-        { type: 'image', source: { type: 'base64', media_type: mediaType as MediaType, data: image } },
-        { type: 'text', text: EXTRACTION_PROMPT },
-      ],
-    }],
-  })
-
-  if (response.stop_reason === 'refusal') {
-    return NextResponse.json({
-      ok: false, reason: 'unreadable',
-      message: 'That photo could not be read as a scorecard — try another.',
-    })
-  }
-  if (response.stop_reason === 'max_tokens') {
-    return NextResponse.json({
-      ok: false, reason: 'unreadable',
-      message: 'The card could not be read in full — try a clearer photo.',
-    })
+  const client = new Anthropic({ apiKey, maxRetries: 1 })
+  const deadline = AbortSignal.timeout(READ_DEADLINE_MS)
+  const ask: AskClaude = async (messages, effort) => {
+    const asked = Date.now()
+    const response = await client.messages.stream({
+      model: 'claude-opus-5-6',
+      // Shared with the thinking: a card of five tees is a long answer.
+      max_tokens: 32000,
+      output_config: {
+        effort,
+        format: { type: 'json_schema', schema: CARD_SCHEMA as unknown as Record<string, unknown> },
+      },
+      messages,
+    }, { signal: deadline }).finalMessage()
+    console.log(`card-check look (${effort}): ${response.stop_reason}, ${Date.now() - asked}ms, ${response.usage.output_tokens} tokens`)
+    return response
   }
 
-  const text = response.content.find(b => b.type === 'text')?.text ?? ''
-  let raw: unknown
+  let reading
   try {
-    raw = JSON.parse(text)
-  } catch {
-    console.error('card-check extraction was not JSON')
+    reading = await readCard(image, mediaType as MediaType, ask)
+  } catch (e) {
+    if (!deadline.aborted) throw e
+    console.error('card-check ran out of time')
     return NextResponse.json({
-      ok: false, reason: 'unreadable',
-      message: 'The card could not be read from that photo — try again.',
+      ok: false, reason: 'timeout',
+      message: 'Reading the card took too long — try again, with the card filling the photo.',
     })
   }
-
-  const card = normalizeCard(raw as Parameters<typeof normalizeCard>[0])
-  const problems = validateCard(card)
-  if (problems.length > 0) {
-    // A misread never reaches the diff: a wrong index offered for writing is
-    // exactly the mid-trip headache this feature exists to end.
+  if (!reading.ok) {
+    console.error(`card-check refused a photo of ${course.name} after ${reading.looks} look(s):`, reading.message, reading.problems)
     return NextResponse.json({
-      ok: false, reason: 'unclear',
-      message: 'The photo could not be read confidently enough to trust.',
-      problems,
+      ok: false, reason: reading.reason, message: reading.message, problems: reading.problems,
     })
   }
+  const { card } = reading
 
   // ── No card yet: the photo becomes the record, once confirmed ──
   if (storedHoles.length === 0) {
