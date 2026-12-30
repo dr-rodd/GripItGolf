@@ -53,13 +53,18 @@ type Step =
   | { kind: "done"; changed: number; rescored: number; reloadNeeded: boolean; created?: boolean }
   | { kind: "error"; message: string; problems: string[] }
 
+/** The host refuses anything over 4.5 MB outright; this leaves room to spare. */
+const MAX_UPLOAD_CHARS = 3_500_000
+
 /**
  * A photo, downscaled for the wire.
  *
  * 2400px on the long edge keeps the small figures legible — the whole point
  * — while a phone's straight-off-the-camera 12MP would be several times the
- * upload for no more reading accuracy.
+ * upload for no more reading accuracy. A busy card is squeezed a little
+ * harder until it fits.
  */
+
 async function toJpegBase64(file: File): Promise<{ data: string; mediaType: string }> {
   const url = URL.createObjectURL(file)
   try {
@@ -79,10 +84,28 @@ async function toJpegBase64(file: File): Promise<{ data: string; mediaType: stri
     const ctx = canvas.getContext("2d")
     if (!ctx) throw new Error("no canvas")
     ctx.drawImage(img, 0, 0, w, h)
-    const dataUrl = canvas.toDataURL("image/jpeg", 0.88)
+    let dataUrl = ""
+    for (const quality of [0.88, 0.75, 0.6]) {
+      dataUrl = canvas.toDataURL("image/jpeg", quality)
+      if (dataUrl.length <= MAX_UPLOAD_CHARS) break
+    }
     return { data: dataUrl.slice(dataUrl.indexOf(",") + 1), mediaType: "image/jpeg" }
   } finally {
     URL.revokeObjectURL(url)
+  }
+}
+
+/**
+ * The phone kept awake while a card is read. Left to itself it can lock
+ * within thirty seconds, which hangs up on the reading. A phone that will
+ * not do it reads the card all the same.
+ */
+async function keepAwake(): Promise<() => void> {
+  try {
+    const lock = await navigator.wakeLock.request("screen")
+    return () => { lock.release().catch(() => {}) }
+  } catch {
+    return () => {}
   }
 }
 
@@ -112,23 +135,30 @@ export default function CardCheck({
 
   async function onFile(file: File) {
     setStep({ kind: "reading" })
+    const fail = (message: string, problems: string[] = []) => setStep({ kind: "error", message, problems })
+    const sleepAgain = await keepAwake()
     try {
-      const { data, mediaType } = await toJpegBase64(file)
-      const res = await fetch("/api/card-check", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ courseId, image: data, mediaType }),
-      })
-      const body = (await res.json().catch(() => null)) as CheckResponse | null
-      if (!body) throw new Error("no answer")
-      if (!body.ok) {
-        setStep({
-          kind: "error",
-          message: body.message ?? "Could not check the card — try again.",
-          problems: body.problems ?? [],
+      // Each part fails in its own words: "try again" alone could not say
+      // whether the photo, the signal or the reading was at fault.
+      const photo = await toJpegBase64(file).catch(() => null)
+      if (!photo) return fail("That photo could not be opened — try another.")
+      let status = 0
+      let text: string
+      try {
+        const res = await fetch("/api/card-check", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ courseId, image: photo.data, mediaType: photo.mediaType }),
         })
-        return
+        status = res.status
+        text = await res.text()
+      } catch {
+        return fail("The connection dropped before the card was read — keep this page open and try again.")
       }
+      let body: CheckResponse | null = null
+      try { body = JSON.parse(text) as CheckResponse } catch { /* cut short */ }
+      if (!body) return fail(`The reading was cut short — try again. (${status})`)
+      if (!body.ok) return fail(body.message ?? "Could not check the card — try again.", body.problems)
       if (body.mode === "create" && body.newCard) {
         // No card recorded: the photo is offered back whole, for a yes.
         setStep({ kind: "new-card", newCard: body.newCard, readCourseName: body.readCourseName ?? null })
@@ -142,7 +172,9 @@ export default function CardCheck({
         setStep({ kind: "diff", diff, readCourseName: body.readCourseName ?? null, colours })
       }
     } catch {
-      setStep({ kind: "error", message: "Could not check the card — try again.", problems: [] })
+      fail("Could not check the card — try again.")
+    } finally {
+      sleepAgain()
     }
   }
 
@@ -296,9 +328,14 @@ export default function CardCheck({
     return (
       <div className={`${cardClass("raised")} px-4 py-3 flex items-center gap-3`}>
         <span className="w-2 h-2 rounded-full bg-accent dot-live flex-shrink-0" />
-        <p className="text-ink/80 text-sm">
-          {step.kind === "reading" ? "Reading the card…" : "Updating the card…"}
-        </p>
+        <div>
+          <p className="text-ink/80 text-sm">
+            {step.kind === "reading" ? "Reading the card…" : "Updating the card…"}
+          </p>
+          {step.kind === "reading" && (
+            <p className="t-cap text-ink/65 mt-0.5">This can take a couple of minutes. Keep this page open.</p>
+          )}
+        </div>
       </div>
     )
   }

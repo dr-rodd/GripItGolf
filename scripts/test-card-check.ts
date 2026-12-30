@@ -23,6 +23,7 @@ import {
   type ExtractedCard, type ExtractedHole, type StoredHole, type StoredTee,
 } from '../lib/cardCheck'
 import { readCard, SECOND_LOOK_BY_MS, type AskClaude } from '../app/api/card-check/readCard'
+import { stillReading } from '../app/api/card-check/stillReading'
 import { KNOWN_TEE_NAMES, teeNameHasColour } from '../lib/teeColours'
 
 let passed = 0, failed = 0
@@ -439,9 +440,32 @@ async function secondLook() {
   ok(!lost.reading.ok && lost.reading.problems.length > 0, 'a second look that fails keeps the first one\'s reasons')
 }
 
+async function phoneKeptOnTheLine() {
+  section('The phone hears something while a slow card is read (30 Dec 2026)')
+  const slow = new Promise(r => setTimeout(() => r({ ok: true, courseName: 'Castle' }), 120))
+  const res = stillReading(slow, 25)
+  const reader = res.body!.getReader()
+  const began = Date.now()
+  const first = await reader.read()
+  ok(Date.now() - began < 80 && new TextDecoder().decode(first.value).trim() === '', 'a blank line goes out at once')
+  let text = '', pieces = 1
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) break
+    pieces++
+    text += new TextDecoder().decode(value)
+  }
+  ok(pieces >= 4, '  …and keeps going until the answer')
+  eq(JSON.parse(text), { ok: true, courseName: 'Castle' }, '  …which reads exactly as sent')
+  const broke = JSON.parse(await stillReading(Promise.reject(new Error('x')), 25).text())
+  ok(broke.ok === false && typeof broke.message === 'string', 'a failure still arrives in words')
+  const route = fs.readFileSync('app/api/card-check/route.ts', 'utf-8')
+  ok(/return stillReading\(handle\(req\)/.test(route), 'the route answers through it')
+}
+
 // ─── Result ────────────────────────────────────────────────────
 
-secondLook().then(() => {
+secondLook().then(phoneKeptOnTheLine).then(() => {
   console.log(`\n${passed} passed, ${failed} failed`)
   if (failed > 0) {
     console.log(failures.map(f => `  - ${f}`).join('\n'))

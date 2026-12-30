@@ -6,6 +6,7 @@ import {
   type StoredHole, type StoredTee,
 } from '@/lib/cardCheck'
 import { readCard, type AskClaude, type MediaType } from './readCard'
+import { stillReading } from './stillReading'
 
 // A photograph of the real scorecard, checked against the course record.
 //
@@ -40,21 +41,15 @@ const MEDIA_TYPES: readonly MediaType[] = ['image/jpeg', 'image/png', 'image/web
 /** ~6 MB of base64 — far above what the client's downscale produces. */
 const MAX_IMAGE_CHARS = 8_000_000
 
-
 export async function POST(req: NextRequest) {
   // Whatever breaks, the answer says so in words — an uncaught throw is a
   // 500 with an empty body, indistinguishable on a phone from no route at
   // all. Same rule as the weather route, for the same reason.
-  try {
-    return await handle(req)
-  } catch (e) {
+  return stillReading(handle(req).then(r => r.json()).catch(e => {
     const why = e instanceof Error ? e.message : String(e)
     console.error('card-check route threw:', e)
-    return NextResponse.json(
-      { ok: false, reason: 'error', message: `Could not check the card — try again. (${why})` },
-      { status: 500 },
-    )
-  }
+    return { ok: false, reason: 'error', message: `Could not check the card — try again. (${why})` }
+  }))
 }
 
 async function handle(req: NextRequest) {
