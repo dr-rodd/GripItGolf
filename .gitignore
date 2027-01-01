@@ -48,3 +48,7 @@ supabase/.temp/
 
 # ux-reviewer screenshots (Playwright MCP output)
 /.claude/ux-review/
+
+# The real rota workbook and its expected totals (app/rota). Never commit:
+# this repository is public.
+/private/
