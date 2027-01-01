@@ -22,11 +22,11 @@ body{margin:0;background:var(--cream);color:var(--ink);font:17px/1.45 system-ui,
 h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.2;margin:0;text-wrap:balance}
 h1{font-size:26px}h2{font-size:22px;margin:0 0 10px;color:var(--teal)}h3{font-size:18px;margin:18px 0 6px}
 p{margin:0 0 10px}
-header{background:var(--teal);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 18px 18px}
+header{background:var(--teal);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 16px 18px}
 header p{margin:4px 0 0;color:#E4EEEC}
 main{max-width:640px;margin:0 auto;padding:18px 16px calc(40px + env(safe-area-inset-bottom))}
 header>div{max-width:608px;margin:0 auto}
-.wide main,.wide header>div{max-width:960px}
+.wide main{max-width:960px}.wide header>div{max-width:928px}
 section{margin:0 0 30px}
 .tonight{background:var(--teal);color:#fff;border-radius:14px;padding:18px;margin-bottom:12px}
 .tonight h2{color:var(--gold);font-size:18px;margin-bottom:4px}
@@ -63,6 +63,7 @@ a{color:var(--teal)}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 input,textarea{width:100%;min-height:50px;padding:11px 13px;border:2px solid var(--teal);border-radius:10px;background:#fff;color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 label{display:block;font-weight:600;margin:12px 0 5px}
+.btns{display:flex;flex-wrap:wrap}.lead{margin:0 0 24px}
 .addr{word-break:break-all;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:15px;margin:0 0 10px;user-select:all}
 ol,ul.plain{padding-left:22px;margin:0 0 10px}li{margin-bottom:4px}
 .link{display:grid;gap:14px;align-items:start}
